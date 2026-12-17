@@ -1023,6 +1023,15 @@
         }
 
         /**
+         * ดึงชุดไพ่ตามตัวกรองปัจจุบัน (ครบ 78 ใบ / เฉพาะชุดใหญ่ 22 ใบ / เฉพาะชุดเล็ก 56 ใบ)
+         */
+        function getActivePool() {
+            if (currentFilter === 'major') return MAJOR_ARCANA;
+            if (currentFilter === 'minor') return MINOR_ARCANA;
+            return FULL_DECK;
+        }
+
+        /**
          * เปลี่ยนตัวกรองสำรับไพ่และรีเซตโต๊ะ
          */
         function changeDeckFilter() {
@@ -1041,7 +1050,7 @@
             deck = shuffleArray(pool);
             spreadCards = [];
             spreadGridEl.innerHTML = '';
-            hideSummaryPanel();
+            document.getElementById('three-card-summary').classList.add('hidden');
             closeModal();
             updateUI();
         }
