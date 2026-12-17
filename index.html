@@ -225,6 +225,27 @@
                 </div>
 
             </div>
+
+            <!-- แถบเลือกหมวดหมู่การดูดวง (Category Selector) -->
+            <div class="mt-4 pt-4 border-t border-gold-400/20 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <span class="text-xs sm:text-sm text-slate-300 flex items-center gap-1.5">
+                    <span class="text-gold-400">✦</span> เลือกหัวข้อที่ต้องการดู (สลับได้ทันทีโดยไพ่ไม่หาย):
+                </span>
+                <div id="category-bar" class="flex flex-wrap items-center justify-center gap-2">
+                    <button type="button" data-cat="general" onclick="setCategory('general')" class="cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer border bg-gold-400 text-mystic-950 border-gold-300 shadow-md">
+                        ✨ ภาพรวม
+                    </button>
+                    <button type="button" data-cat="work" onclick="setCategory('work')" class="cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer border bg-mystic-950/70 text-slate-300 border-gold-400/30 hover:border-gold-400/70 hover:text-gold-200">
+                        💼 การงาน
+                    </button>
+                    <button type="button" data-cat="love" onclick="setCategory('love')" class="cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer border bg-mystic-950/70 text-slate-300 border-gold-400/30 hover:border-gold-400/70 hover:text-gold-200">
+                        💖 ความรัก
+                    </button>
+                    <button type="button" data-cat="health" onclick="setCategory('health')" class="cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer border bg-mystic-950/70 text-slate-300 border-gold-400/30 hover:border-gold-400/70 hover:text-gold-200">
+                        🌿 สุขภาพ
+                    </button>
+                </div>
+            </div>
         </section>
 
         <!-- พื้นที่โต๊ะวางไพ่ (Spread / Grid Layout) -->
@@ -247,6 +268,47 @@
             <div id="spread-grid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5">
                 <!-- การ์ดที่เปิดจะถูกเพิ่มเข้ามาต่อกันที่นี่ -->
             </div>
+
+            <!-- กล่องสรุปความหมายอัตโนมัติเมื่อเปิดครบ 3 ใบ -->
+            <section id="three-card-summary" class="hidden mt-8 bg-gradient-to-b from-mystic-900/95 to-mystic-950/95 border border-gold-400/50 rounded-2xl p-5 sm:p-6 shadow-2xl gold-glow">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gold-400/20">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="text-xl">🔮</span>
+                        <h3 class="text-lg sm:text-xl font-bold text-gold-200">สรุปคำทำนาย 3 ใบ (อดีต · ปัจจุบัน · อนาคต)</h3>
+                        <span id="summary-category-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-200 border border-gold-400/40 font-medium">
+                            ✨ หมวดภาพรวม
+                        </span>
+                    </div>
+                    <button type="button" onclick="toggleSummaryExpand()" id="summary-toggle-btn" class="text-xs px-3 py-1.5 rounded-lg bg-mystic-800 hover:bg-mystic-700 border border-gold-400/30 text-gold-200 transition cursor-pointer">
+                        ย่อสรุป
+                    </button>
+                </div>
+
+                <div id="summary-body" class="mt-5 space-y-5">
+                    <!-- การ์ดย่อทั้ง 3 ตำแหน่ง -->
+                    <div id="summary-positions" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+
+                    <!-- เรื่องราวเชื่อมโยง -->
+                    <div class="bg-mystic-950/70 border border-gold-400/25 rounded-xl p-4 sm:p-5">
+                        <h4 class="text-sm font-semibold text-gold-300 mb-2 flex items-center gap-2">
+                            <span>✦</span> ภาพรวมและเรื่องราวเชื่อมโยง
+                        </h4>
+                        <p id="summary-narrative" class="text-slate-200 text-sm sm:text-base leading-relaxed"></p>
+                    </div>
+
+                    <!-- พลังงานเด่น & คำแนะนำ -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        <div class="bg-mystic-900/70 border border-gold-400/20 rounded-xl p-4">
+                            <h4 class="text-xs font-semibold uppercase tracking-wider text-gold-300 mb-1.5">⚡ พลังงานเด่นของการเปิดไพ่</h4>
+                            <p id="summary-energy" class="text-slate-300 text-xs sm:text-sm leading-relaxed"></p>
+                        </div>
+                        <div class="bg-mystic-900/70 border border-gold-400/20 rounded-xl p-4">
+                            <h4 class="text-xs font-semibold uppercase tracking-wider text-emerald-300 mb-1.5">💡 คำแนะนำเชิงปฏิบัติ</h4>
+                            <p id="summary-advice" class="text-slate-300 text-xs sm:text-sm leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </main>
 
         <!-- ส่วนท้าย -->
@@ -294,6 +356,14 @@
 
                 <!-- คำทำนายหลัก -->
                 <div class="mt-6 space-y-4">
+                    <!-- แท็บสลับหมวดหมู่ภายใน Modal -->
+                    <div class="flex flex-wrap items-center gap-2 pb-1">
+                        <button type="button" data-modal-cat="general" onclick="setModalCategory('general')" class="modal-cat-tab px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer">✨ ภาพรวม</button>
+                        <button type="button" data-modal-cat="work" onclick="setModalCategory('work')" class="modal-cat-tab px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer">💼 การงาน</button>
+                        <button type="button" data-modal-cat="love" onclick="setModalCategory('love')" class="modal-cat-tab px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer">💖 ความรัก</button>
+                        <button type="button" data-modal-cat="health" onclick="setModalCategory('health')" class="modal-cat-tab px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer">🌿 สุขภาพ</button>
+                    </div>
+
                     <div class="bg-mystic-900/80 border border-gold-400/30 rounded-xl p-4 sm:p-5">
                         <h3 id="modal-primary-title" class="text-sm font-semibold text-gold-300 mb-2 flex items-center gap-2">
                             <span>✦</span> ความหมายของการเปิดไพ่ใบนี้
@@ -717,8 +787,109 @@
         const MINOR_ARCANA = buildMinorArcana();
         const FULL_DECK = [...MAJOR_ARCANA, ...MINOR_ARCANA];
 
+        /**
+         * ข้อมูลหมวดหมู่การดูดวงทั้ง 4 ด้าน
+         */
+        const CATEGORY_META = {
+            general: { key: 'general', label: 'ภาพรวม', icon: '✨', badge: '✨ หมวดภาพรวม' },
+            work:    { key: 'work',    label: 'การงาน / การเรียน', icon: '💼', badge: '💼 หมวดการงาน / การเรียน' },
+            love:    { key: 'love',    label: 'ความรัก', icon: '💖', badge: '💖 หมวดความรัก' },
+            health:  { key: 'health',  label: 'สุขภาพ', icon: '🌿', badge: '🌿 หมวดสุขภาพ' }
+        };
+
+        /**
+         * สร้างคำทำนายเฉพาะหมวดหมู่ (การงาน / ความรัก / สุขภาพ) ให้ครบทั้ง 78 ใบ
+         * ทั้งแบบตั้งตรง (upright) และกลับหัว (reversed)
+         */
+        function getCardCategoryText(card, isReversed, category) {
+            const baseText = isReversed ? card.reversed : card.upright;
+            if (category === 'general') return baseText;
+
+            const kw = (isReversed ? card.keywordsRev : card.keywordsUp)[0] || '';
+            const kw2 = (isReversed ? card.keywordsRev : card.keywordsUp)[1] || kw;
+            const isMajor = card.arcana === 'major';
+            const suit = card.suit || 'major';
+
+            const templates = {
+                work: {
+                    major: {
+                        up: `ในด้านการงานและการเรียน พลังของ ${card.nameTh} สื่อถึง "${kw}" และ "${kw2}" — ${baseText} เป็นจังหวะสำคัญในการผลักดันเป้าหมายระยะยาวให้เป็นจริง`,
+                        rev: `ในด้านการงานและการเรียน ระวังประเด็นเรื่อง "${kw}" — ${baseText} ควรตรวจสอบแผนงาน เอกสาร หรือการสื่อสารกับเพื่อนร่วมงานให้รอบคอบ`
+                    },
+                    wands: {
+                        up: `การงานเต็มไปด้วยไฟและความกระตือรือร้นเรื่อง "${kw}" — ${baseText} เหมาะกับการลุยโปรเจกต์ใหม่และแสดงศักยภาพให้โดดเด่น`,
+                        rev: `ด้านการงานอาจสะดุดจาก "${kw}" — ${baseText} ลองจัดลำดับความสำคัญใหม่และพักเติมไฟก่อนเร่งเครื่องต่อ`
+                    },
+                    cups: {
+                        up: `บรรยากาศการทำงานและการเรียนราบรื่นด้วย "${kw}" — ${baseText} ความร่วมมือและความเข้าใจที่ดีกับทีมจะช่วยให้ผลงานออกมาลงตัว`,
+                        rev: `ระวังอารมณ์หรือความรู้สึกในที่ทำงานที่เกี่ยวกับ "${kw}" — ${baseText} ลองแยกเรื่องส่วนตัวออกจากเรื่องงานเพื่อรักษาสมาธิ`
+                    },
+                    swords: {
+                        up: `การงานต้องใช้ไหวพริบและเหตุผลในเรื่อง "${kw}" — ${baseText} เหมาะกับการวิเคราะห์ปัญหา ตัดสินใจเรื่องสำคัญ และวางกลยุทธ์`,
+                        rev: `ระวังความตึงเครียดหรือคำพูดในเรื่องงานที่เกี่ยวกับ "${kw}" — ${baseText} ชะลอการตอบโต้และใช้ข้อมูลชัดเจนเป็นหลัก`
+                    },
+                    pentacles: {
+                        up: `ข่าวดีเรื่องงาน การเรียน และผลตอบแทนที่มั่นคง ("${kw}") — ${baseText} ความขยันและความละเอียดรอบคอบจะสร้างผลลัพธ์ที่จับต้องได้`,
+                        rev: `ด้านการงานและผลตอบแทนอาจชะลอตัวเพราะ "${kw}" — ${baseText} ควรวางแผนเวลาและงบประมาณให้รัดกุมขึ้น`
+                    }
+                },
+                love: {
+                    major: {
+                        up: `ในเรื่องความรักและความสัมพันธ์ พลังของ ${card.nameTh} นำพามาซึ่ง "${kw}" — ${baseText} เป็นจุดเปลี่ยนสำคัญที่ช่วยยกระดับความเข้าใจระหว่างกัน`,
+                        rev: `ในความสัมพันธ์ระวังบทเรียนเรื่อง "${kw}" — ${baseText} ลองเปิดใจรับฟังกันอย่างอ่อนโยนและทบทวนความต้องการที่แท้จริงของหัวใจ`
+                    },
+                    wands: {
+                        up: `ความรักมีสีสันและความตื่นเต้นจาก "${kw}" — ${baseText} คนโสดมีโอกาสพบคนที่ทำให้ใจเต้นแรง ส่วนคนมีคู่ควรชวนกันทำกิจกรรมใหม่ๆ`,
+                        rev: `ความสัมพันธ์อาจร้อนเร็วหรือสะดุดเพราะ "${kw}" — ${baseText} ลดความใจร้อนลงสักนิดแล้วให้พื้นที่กันและกันหายใจ`
+                    },
+                    cups: {
+                        up: `หัวใจอบอุ่นและอ่อนโยนด้วยพลังของ "${kw}" — ${baseText} เป็นช่วงเวลาที่เหมาะกับการแสดงความรัก ความห่วงใย และการเปิดใจคุยกันลึกๆ`,
+                        rev: `ระวังความน้อยใจหรือความไม่ชัดเจนในเรื่อง "${kw}" — ${baseText} ลองสื่อสารความรู้สึกตรงไปตรงมาแทนการเก็บไว้คนเดียว`
+                    },
+                    swords: {
+                        up: `ความสัมพันธ์ต้องการความชัดเจนและเหตุผลในเรื่อง "${kw}" — ${baseText} การพูดความจริงอย่างสุภาพจะช่วยคลี่คลายข้อสงสัยได้ดี`,
+                        rev: `ระวังคำพูดที่บาดใจหรือความคิดมากเรื่อง "${kw}" — ${baseText} ก่อนทะเลาะกันลองหยุดพักอารมณ์แล้วค่อยกลับมาคุยด้วยเหตุผล`
+                    },
+                    pentacles: {
+                        up: `ความรักมั่นคงและดูแลกันได้จริงผ่าน "${kw}" — ${baseText} ความสม่ำเสมอและการกระทำที่เชื่อถือได้คือสิ่งที่หล่อเลี้ยงความสัมพันธ์ในช่วงนี้`,
+                        rev: `ความสัมพันธ์อาจรู้สึกจืดชืดหรือกังวลเรื่อง "${kw}" — ${baseText} ลองเติมความใส่ใจเล็กๆ น้อยๆ และแบ่งปันความรับผิดชอบร่วมกัน`
+                    }
+                },
+                health: {
+                    major: {
+                        up: `ในด้านสุขภาพและพลังชีวิต ${card.nameTh} สื่อถึง "${kw}" — ${baseText} เหมาะกับการเริ่มต้นดูแลตัวเองทั้งกายและใจอย่างมีวินัย`,
+                        rev: `ด้านสุขภาพควรสังเกตสัญญาณเตือนเรื่อง "${kw}" — ${baseText} อย่าฝืนร่างกายมากเกินไป และจัดสรรเวลาพักผ่อนให้เพียงพอ`
+                    },
+                    wands: {
+                        up: `พลังงานร่างกายค่อนข้างคึกคักจาก "${kw}" — ${baseText} เหมาะกับการออกกำลังกายเพื่อระบายพลังงานส่วนเกินและเสริมความแข็งแรง`,
+                        rev: `ระวังอาการเหนื่อยล้า หมดไฟ หรือใช้แรงมากเกินไป ("${kw}") — ${baseText} ควรพักผ่อนให้เต็มที่และดื่มน้ำมากๆ`
+                    },
+                    cups: {
+                        up: `สุขภาพใจและอารมณ์อยู่ในเกณฑ์ดี ("${kw}") — ${baseText} กิจกรรมที่ผ่อนคลายอย่างการฟังเพลง นั่งสมาธิ หรืออยู่ใกล้ชิดธรรมชาติจะช่วยฟื้นฟูพลังได้ดี`,
+                        rev: `สุขภาพกายอาจได้รับผลจากความเครียดสะสมทางอารมณ์ ("${kw}") — ${baseText} ดูแลใจให้สงบและนอนหลับพักผ่อนให้เป็นเวลา`
+                    },
+                    swords: {
+                        up: `สติและความแจ่มใสทางความคิด ("${kw}") — ${baseText} ช่วงนี้ควรฝึกหายใจลึกๆ และลดการใช้สายตาหรือหน้าจอก่อนนอนเพื่อให้สมองได้พัก`,
+                        rev: `ระวังความเครียด คิดมาก หรือการนอนหลับไม่สนิท ("${kw}") — ${baseText} ลองวางเรื่องกังวลลงและปรึกษาคนใกล้ชิดหรือผู้เชี่ยวชาญหากจำเป็น`
+                    },
+                    pentacles: {
+                        up: `สุขภาพร่างกายโดยรวมมีความสมดุลและแข็งแรง ("${kw}") — ${baseText} การกินอาหารที่มีประโยชน์และรักษาตารางชีวิตสม่ำเสมอจะส่งผลดีระยะยาว`,
+                        rev: `ระวังพฤติกรรมเคยชินที่กระทบสุขภาพ ("${kw}") — ${baseText} เช่น การนั่งทำงานนานเกินไปหรือพักผ่อนไม่พอ ลองปรับกิจวัตรทีละน้อย`
+                    }
+                }
+            };
+
+            const key = isMajor ? 'major' : suit;
+            const mode = isReversed ? 'rev' : 'up';
+            return templates[category][key][mode];
+        }
+
         // ตัวแปรสถานะ
         let currentFilter = 'all'; // 'all' | 'major' | 'minor'
+        let currentCategory = 'general'; // 'general' | 'work' | 'love' | 'health'
+        let currentModalIndex = null;
+        let currentModalCategory = 'general';
+        let isSummaryExpanded = true;
         let deck = [];
         let spreadCards = []; // [{ card, isReversed }]
 
@@ -732,15 +903,123 @@
         const drawBtn = document.getElementById('draw-btn');
         const emptyTableEl = document.getElementById('empty-table');
         const spreadGridEl = document.getElementById('spread-grid');
+        const summaryPanelEl = document.getElementById('summary-panel');
+        const summaryBodyEl = document.getElementById('summary-body');
+        const toggleSummaryTextEl = document.getElementById('toggle-summary-text');
+        const toggleSummaryIconEl = document.getElementById('toggle-summary-icon');
         const modalEl = document.getElementById('card-modal');
 
         /**
-         * ดึงชุดไพ่ตามตัวกรองที่เลือกอยู่
+         * เปลี่ยนหมวดหมู่การดูดวงโดยไม่รีเซตไพ่ที่จั่วไปแล้ว
          */
-        function getActivePool() {
-            if (currentFilter === 'major') return MAJOR_ARCANA;
-            if (currentFilter === 'minor') return MINOR_ARCANA;
-            return FULL_DECK;
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                const isActive = btn.getAttribute('data-cat') === cat;
+                btn.className = isActive
+                    ? 'cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer border bg-gold-400 text-mystic-950 border-gold-300 shadow-md'
+                    : 'cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer border bg-mystic-950/70 text-slate-300 border-gold-400/30 hover:border-gold-400/70 hover:text-gold-200';
+            });
+
+            if (spreadCards.length >= 3) {
+                renderThreeCardSummary();
+            }
+
+            if (currentModalIndex !== null && !modalEl.classList.contains('hidden')) {
+                currentModalCategory = cat;
+                renderModalContent();
+            }
+
+            showToast(`สลับเป็น${CATEGORY_META[cat].badge}แล้ว`, CATEGORY_META[cat].icon);
+        }
+
+        /**
+         * เปลี่ยนแท็บหมวดหมู่ภายใน Modal เพื่อดูความหมายไพ่ใบเดิมในด้านอื่น
+         */
+        function setModalCategory(cat) {
+            currentModalCategory = cat;
+            renderModalContent();
+        }
+
+        /**
+         * ย่อ / ขยายกล่องสรุป 3 ใบ
+         */
+        function toggleSummaryExpand() {
+            isSummaryExpanded = !isSummaryExpanded;
+            const body = document.getElementById('summary-body');
+            const btn = document.getElementById('summary-toggle-btn');
+            if (isSummaryExpanded) {
+                body.classList.remove('hidden');
+                btn.textContent = 'ย่อสรุป';
+            } else {
+                body.classList.add('hidden');
+                btn.textContent = 'ดูสรุปแบบเต็ม';
+            }
+        }
+
+        /**
+         * สร้างและอัปเดตกล่องสรุปคำทำนายเมื่อจั่วครบ 3 ใบ (อดีต · ปัจจุบัน · อนาคต)
+         */
+        function renderThreeCardSummary() {
+            const summaryEl = document.getElementById('three-card-summary');
+            if (spreadCards.length < 3) {
+                summaryEl.classList.add('hidden');
+                return;
+            }
+
+            summaryEl.classList.remove('hidden');
+            const catMeta = CATEGORY_META[currentCategory];
+            document.getElementById('summary-category-badge').textContent = catMeta.badge;
+
+            const labels = [
+                { role: 'อดีต (Past)', color: 'text-sky-300 border-sky-500/30 bg-sky-950/40' },
+                { role: 'ปัจจุบัน (Present)', color: 'text-gold-300 border-gold-400/40 bg-gold-500/10' },
+                { role: 'อนาคต (Future)', color: 'text-emerald-300 border-emerald-500/30 bg-emerald-950/40' }
+            ];
+
+            const first3 = spreadCards.slice(0, 3);
+            document.getElementById('summary-positions').innerHTML = first3.map((item, i) => {
+                const { card, isReversed } = item;
+                const kw = (isReversed ? card.keywordsRev : card.keywordsUp).slice(0, 2).join(' · ');
+                return `
+                    <div onclick="openModal(${i})" class="cursor-pointer rounded-xl p-3.5 border ${labels[i].color} hover:brightness-110 transition">
+                        <div class="flex items-center justify-between text-[11px] mb-1">
+                            <span class="font-semibold">${labels[i].role}</span>
+                            <span class="opacity-80">${isReversed ? 'กลับหัว' : 'ตั้งตรง'}</span>
+                        </div>
+                        <div class="font-bold text-slate-100 text-sm truncate">${card.nameTh}</div>
+                        <div class="text-[11px] text-slate-300 mt-1 truncate">${kw}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const [past, present, future] = first3;
+            const pastText = getCardCategoryText(past.card, past.isReversed, currentCategory);
+            const presentText = getCardCategoryText(present.card, present.isReversed, currentCategory);
+            const futureText = getCardCategoryText(future.card, future.isReversed, currentCategory);
+
+            const narrative = `ใน${catMeta.badge.replace(/^[^\s]+\s*/, '')}: เรื่องราวเริ่มต้นจากพลังของ "${past.card.nameTh}" ในอดีต (${past.isReversed ? 'กลับหัว' : 'ตั้งตรง'}) ส่งต่อมาสู่สถานการณ์ปัจจุบันที่สะท้อนผ่าน "${present.card.nameTh}" — ${presentText} และมีแนวโน้มก้าวไปสู่อนาคตด้วยพลังของ "${future.card.nameTh}" (${future.isReversed ? 'กลับหัว' : 'ตั้งตรง'}) ซึ่งชี้ว่า: ${futureText}`;
+            document.getElementById('summary-narrative').textContent = narrative;
+
+            // วิเคราะห์พลังงานเด่น
+            const majorCount = first3.filter(x => x.card.arcana === 'major').length;
+            const revCount = first3.filter(x => x.isReversed).length;
+            const energyNote = majorCount >= 2
+                ? `ไพ่ชุดใหญ่ (Major Arcana) ปรากฏถึง ${majorCount} ใน 3 ใบ สะท้อนว่าเรื่อง${catMeta.label}ในช่วงนี้เป็นจุดเปลี่ยนสำคัญที่มีอิทธิพลระยะยาว`
+                : `ไพ่ชุดเล็ก (Minor Arcana) เป็นพลังงานหลัก สื่อถึงสถานการณ์ที่เปลี่ยนแปลงได้จากการตัดสินใจและการลงมือทำในชีวิตประจำวัน`;
+            const orientNote = revCount >= 2
+                ? ` มีไพ่กลับหัว ${revCount} ใบ แนะนำให้ชะลอจังหวะและทบทวนรายละเอียดให้รอบคอบ`
+                : ` พลังงานส่วนใหญ่เป็นไพ่ตั้งตรง (${3 - revCount}/3 ใบ) เอื้อต่อการเดินหน้าอย่างมั่นใจ`;
+            document.getElementById('summary-energy').textContent = energyNote + orientNote;
+
+            // คำแนะนำตามหมวดหมู่
+            const adviceMap = {
+                general: `เชื่อมโยงบทเรียนจาก "${past.card.nameTh}" เพื่อจัดการกับปัจจุบันอย่างมีสติ และเตรียมพร้อมรับพลังงานใหม่จาก "${future.card.nameTh}"`,
+                work: `นำจุดแข็งจาก "${present.card.nameTh}" มาจัดลำดับงานให้ชัด สื่อสารกับทีมให้โปร่งใส แล้วผลลัพธ์จะขยับเข้าสู่ทิศทางของ "${future.card.nameTh}"`,
+                love: `เปิดใจรับฟังกันให้มากขึ้นและปล่อยวางความคาดหวังที่เกินพอดี เพื่อให้ความสัมพันธ์เติบโตอย่างมั่นคงตามแนวทางของ "${future.card.nameTh}"`,
+                health: `สังเกตสัญญาณจากร่างกายและอารมณ์ในปัจจุบัน จัดสรรเวลาพักผ่อนให้สมดุล และเริ่มดูแลตัวเองอย่างสม่ำเสมอตั้งแต่วันนี้`
+            };
+            document.getElementById('summary-advice').textContent = adviceMap[currentCategory];
         }
 
         /**
@@ -762,6 +1041,7 @@
             deck = shuffleArray(pool);
             spreadCards = [];
             spreadGridEl.innerHTML = '';
+            hideSummaryPanel();
             closeModal();
             updateUI();
         }
@@ -833,7 +1113,7 @@
          */
         function createCardElement(card, isReversed, index) {
             const wrapper = document.createElement('div');
-            wrapper.className = 'perspective-1000 h-72 sm:h-80 cursor-pointer animate-deal-card group';
+            wrapper.className = 'perspective-1000 h-80 sm:h-[21rem] cursor-pointer animate-deal-card group';
             wrapper.onclick = () => openModal(index);
 
             const inner = document.createElement('div');
@@ -856,6 +1136,13 @@
                 ? 'bg-rose-950/90 text-rose-300 border border-rose-500/40' 
                 : 'bg-emerald-950/90 text-emerald-300 border border-emerald-500/40';
             const badgeText = isReversed ? 'กลับหัว' : 'ตั้งตรง';
+            const posBadge = index === 0
+                ? `<div class="mb-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-950/90 text-sky-300 border border-sky-400/40">อดีต</div>`
+                : index === 1
+                ? `<div class="mb-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-200 border border-gold-400/50">ปัจจุบัน</div>`
+                : index === 2
+                ? `<div class="mb-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-400/40">อนาคต</div>`
+                : '';
             const iconColor = card.suitMeta ? card.suitMeta.colorClass : 'text-gold-300';
             const typeTag = card.suitMeta 
                 ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full ${card.suitMeta.badgeClass}">${card.suitMeta.nameTh}</span>`
@@ -873,6 +1160,7 @@
 
                         <!-- สัญลักษณ์ SVG กลางไพ่ -->
                         <div class="w-full flex-1 my-2 rounded-lg bg-mystic-950/60 border border-gold-400/15 flex flex-col items-center justify-center p-2 overflow-hidden relative">
+                            ${posBadge}
                             <div class="w-20 h-20 ${iconColor} transition-transform duration-300 group-hover:scale-110 ${isReversed ? 'rotate-180' : ''}">
                                 ${card.svg}
                             </div>
@@ -922,6 +1210,13 @@
             const cardEl = createCardElement(nextCard, isReversed, newIndex);
             spreadGridEl.appendChild(cardEl);
 
+            if (spreadCards.length === 3) {
+                renderThreeCardSummary();
+                showToast("เปิดครบ 3 ใบแล้ว! เลื่อนลงด้านล่างเพื่ออ่านสรุปคำทำนาย", "🔮");
+            } else if (spreadCards.length > 3) {
+                renderThreeCardSummary();
+            }
+
             if (deck.length === 0) {
                 showToast(`คุณเปิดไพ่ครบทั้ง ${total} ใบแล้ว!`, "🌟");
             }
@@ -934,6 +1229,7 @@
             deck = shuffleArray(getActivePool());
             spreadCards = [];
             spreadGridEl.innerHTML = '';
+            document.getElementById('three-card-summary').classList.add('hidden');
             closeModal();
             updateUI();
             showToast("เก็บไพ่ทั้งหมดและสับสำรับใหม่เรียบร้อย!", "🔄");
@@ -946,10 +1242,27 @@
             const item = spreadCards[index];
             if (!item) return;
 
+            currentModalIndex = index;
+            currentModalCategory = currentCategory;
+            renderModalContent();
+
+            modalEl.classList.remove('hidden');
+            modalEl.classList.add('flex');
+        }
+
+        /**
+         * อัปเดตเนื้อหาภายใน Modal ตามหมวดหมู่ที่เลือกอยู่
+         */
+        function renderModalContent() {
+            if (currentModalIndex === null) return;
+            const item = spreadCards[currentModalIndex];
+            if (!item) return;
+
             const { card, isReversed } = item;
+            const catMeta = CATEGORY_META[currentModalCategory];
 
             document.getElementById('modal-numeral-top').textContent = card.numeral;
-            document.getElementById('modal-order').textContent = `ใบที่ ${index + 1}`;
+            document.getElementById('modal-order').textContent = `ใบที่ ${currentModalIndex + 1}`;
             document.getElementById('modal-arcana').textContent = card.arcanaLabel;
             document.getElementById('modal-name-en').textContent = card.nameEn;
             document.getElementById('modal-name-th').textContent = card.nameTh;
@@ -957,6 +1270,14 @@
             const svgContainer = document.getElementById('modal-svg');
             svgContainer.innerHTML = card.svg;
             svgContainer.className = `w-20 h-20 transition-transform duration-300 ${card.suitMeta ? card.suitMeta.colorClass : 'text-gold-300'} ${isReversed ? 'rotate-180' : ''}`;
+
+            // อัปเดตสถานะแท็บหมวดหมู่ใน Modal
+            document.querySelectorAll('.modal-cat-tab').forEach(tab => {
+                const isActive = tab.getAttribute('data-modal-cat') === currentModalCategory;
+                tab.className = isActive
+                    ? 'modal-cat-tab px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer bg-gold-400 text-mystic-950 border-gold-300'
+                    : 'modal-cat-tab px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer bg-mystic-900 text-slate-300 border-gold-400/30 hover:border-gold-400/60';
+            });
 
             const orientationEl = document.getElementById('modal-orientation');
             const primaryTitleEl = document.getElementById('modal-primary-title');
@@ -967,32 +1288,30 @@
             if (isReversed) {
                 orientationEl.textContent = 'กลับหัว (Reversed)';
                 orientationEl.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-950/90 text-rose-300 border border-rose-500/40';
-                primaryTitleEl.innerHTML = `<span>✦</span> ความหมายแบบกลับหัว (Reversed)`;
-                primaryTextEl.textContent = card.reversed;
-                secondaryTitleEl.textContent = 'ความหมายแบบตั้งตรง (Upright) สำหรับเปรียบเทียบ';
-                secondaryTextEl.textContent = card.upright;
+                primaryTitleEl.innerHTML = `<span>${catMeta.icon}</span> ${catMeta.label} • แบบกลับหัว (Reversed)`;
+                primaryTextEl.textContent = getCardCategoryText(card, true, currentModalCategory);
+                secondaryTitleEl.textContent = `${catMeta.label} • แบบตั้งตรง (Upright) สำหรับเปรียบเทียบ`;
+                secondaryTextEl.textContent = getCardCategoryText(card, false, currentModalCategory);
             } else {
                 orientationEl.textContent = 'ตั้งตรง (Upright)';
                 orientationEl.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/40';
-                primaryTitleEl.innerHTML = `<span>✦</span> ความหมายแบบตั้งตรง (Upright)`;
-                primaryTextEl.textContent = card.upright;
-                secondaryTitleEl.textContent = 'ความหมายแบบกลับหัว (Reversed) สำหรับเปรียบเทียบ';
-                secondaryTextEl.textContent = card.reversed;
+                primaryTitleEl.innerHTML = `<span>${catMeta.icon}</span> ${catMeta.label} • แบบตั้งตรง (Upright)`;
+                primaryTextEl.textContent = getCardCategoryText(card, false, currentModalCategory);
+                secondaryTitleEl.textContent = `${catMeta.label} • แบบกลับหัว (Reversed) สำหรับเปรียบเทียบ`;
+                secondaryTextEl.textContent = getCardCategoryText(card, true, currentModalCategory);
             }
 
             const keywords = isReversed ? card.keywordsRev : card.keywordsUp;
             document.getElementById('modal-keywords').innerHTML = keywords.map(kw => 
                 `<span class="px-3 py-1 rounded-full text-xs sm:text-sm bg-mystic-900 border border-gold-400/30 text-gold-200">${kw}</span>`
             ).join('');
-
-            modalEl.classList.remove('hidden');
-            modalEl.classList.add('flex');
         }
 
         /**
          * ปิด Modal
          */
         function closeModal() {
+            currentModalIndex = null;
             modalEl.classList.add('hidden');
             modalEl.classList.remove('flex');
         }
