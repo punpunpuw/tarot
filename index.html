@@ -246,6 +246,19 @@
                     </button>
                 </div>
             </div>
+
+            <!-- ช่องพิมพ์คำถามจำเพาะ (Specific Question) -->
+            <div class="mt-4 pt-4 border-t border-gold-400/20">
+                <label for="user-question" class="text-xs sm:text-sm text-slate-300 flex items-center gap-1.5 mb-2">
+                    <span class="text-gold-400">✍️</span> คำถามจำเพาะของคุณ (ไม่บังคับ — จะนำไปเชื่อมโยงกับสรุปคำทำนาย 3 ใบ):
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="user-question" type="text" oninput="updateQuestionDisplay()" placeholder="เช่น งานที่สมัครไปจะได้ไหม?, ช่วงนี้ควรเริ่มต้นทำธุรกิจดีไหม?" class="flex-1 bg-mystic-950/70 border border-gold-400/30 rounded-xl px-4 py-2.5 text-sm text-gold-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 transition">
+                    <button type="button" onclick="clearQuestion()" class="px-4 py-2.5 rounded-xl bg-mystic-800 hover:bg-mystic-700 border border-gold-400/30 text-slate-300 hover:text-gold-200 text-xs sm:text-sm transition cursor-pointer whitespace-nowrap">
+                        ล้างคำถาม
+                    </button>
+                </div>
+            </div>
         </section>
 
         <!-- พื้นที่โต๊ะวางไพ่ (Spread / Grid Layout) -->
@@ -285,6 +298,15 @@
                 </div>
 
                 <div id="summary-body" class="mt-5 space-y-5">
+                    <!-- แสดงคำถามจำเพาะของผู้ใช้ (ถ้ามี) -->
+                    <div id="summary-question-box" class="hidden bg-gold-500/10 border border-gold-400/40 rounded-xl p-3.5 sm:p-4 flex items-start gap-2.5">
+                        <span class="text-lg leading-none">❓</span>
+                        <div>
+                            <div class="text-[11px] uppercase tracking-wider text-gold-300 font-semibold">คำถามของคุณ</div>
+                            <p id="summary-question-text" class="text-gold-100 text-sm sm:text-base font-medium mt-0.5"></p>
+                        </div>
+                    </div>
+
                     <!-- การ์ดย่อทั้ง 3 ตำแหน่ง -->
                     <div id="summary-positions" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
 
@@ -903,6 +925,7 @@
         const drawBtn = document.getElementById('draw-btn');
         const emptyTableEl = document.getElementById('empty-table');
         const spreadGridEl = document.getElementById('spread-grid');
+        const userQuestionEl = document.getElementById('user-question');
         const summaryPanelEl = document.getElementById('summary-panel');
         const summaryBodyEl = document.getElementById('summary-body');
         const toggleSummaryTextEl = document.getElementById('toggle-summary-text');
@@ -931,6 +954,37 @@
             }
 
             showToast(`สลับเป็น${CATEGORY_META[cat].badge}แล้ว`, CATEGORY_META[cat].icon);
+        }
+
+        /**
+         * อัปเดตการแสดงผลคำถามจำเพาะในกล่องสรุปแบบเรียลไทม์
+         */
+        function updateQuestionDisplay() {
+            const box = document.getElementById('summary-question-box');
+            const textEl = document.getElementById('summary-question-text');
+            const q = (userQuestionEl ? userQuestionEl.value : '').trim();
+
+            if (q && box && textEl) {
+                textEl.textContent = `"${q}"`;
+                box.classList.remove('hidden');
+            } else if (box) {
+                box.classList.add('hidden');
+            }
+
+            if (spreadCards.length >= 3) {
+                renderThreeCardSummary();
+            }
+        }
+
+        /**
+         * ล้างข้อความคำถามจำเพาะ
+         */
+        function clearQuestion() {
+            if (userQuestionEl) {
+                userQuestionEl.value = '';
+                updateQuestionDisplay();
+                showToast('ล้างคำถามเรียบร้อยแล้ว', '🧹');
+            }
         }
 
         /**
@@ -971,6 +1025,16 @@
             const catMeta = CATEGORY_META[currentCategory];
             document.getElementById('summary-category-badge').textContent = catMeta.badge;
 
+            const userQ = (userQuestionEl ? userQuestionEl.value : '').trim();
+            const qBox = document.getElementById('summary-question-box');
+            const qText = document.getElementById('summary-question-text');
+            if (userQ && qBox && qText) {
+                qText.textContent = `"${userQ}"`;
+                qBox.classList.remove('hidden');
+            } else if (qBox) {
+                qBox.classList.add('hidden');
+            }
+
             const labels = [
                 { role: 'อดีต (Past)', color: 'text-sky-300 border-sky-500/30 bg-sky-950/40' },
                 { role: 'ปัจจุบัน (Present)', color: 'text-gold-300 border-gold-400/40 bg-gold-500/10' },
@@ -998,7 +1062,8 @@
             const presentText = getCardCategoryText(present.card, present.isReversed, currentCategory);
             const futureText = getCardCategoryText(future.card, future.isReversed, currentCategory);
 
-            const narrative = `ใน${catMeta.badge.replace(/^[^\s]+\s*/, '')}: เรื่องราวเริ่มต้นจากพลังของ "${past.card.nameTh}" ในอดีต (${past.isReversed ? 'กลับหัว' : 'ตั้งตรง'}) ส่งต่อมาสู่สถานการณ์ปัจจุบันที่สะท้อนผ่าน "${present.card.nameTh}" — ${presentText} และมีแนวโน้มก้าวไปสู่อนาคตด้วยพลังของ "${future.card.nameTh}" (${future.isReversed ? 'กลับหัว' : 'ตั้งตรง'}) ซึ่งชี้ว่า: ${futureText}`;
+            const qIntro = userQ ? `สำหรับคำถาม "${userQ}" ใน${catMeta.badge.replace(/^[^\s]+\s*/, '')}: ` : `ใน${catMeta.badge.replace(/^[^\s]+\s*/, '')}: `;
+            const narrative = `${qIntro}เรื่องราวเริ่มต้นจากพลังของ "${past.card.nameTh}" ในอดีต (${past.isReversed ? 'กลับหัว' : 'ตั้งตรง'}) ส่งต่อมาสู่สถานการณ์ปัจจุบันที่สะท้อนผ่าน "${present.card.nameTh}" — ${presentText} และมีแนวโน้มก้าวไปสู่อนาคตด้วยพลังของ "${future.card.nameTh}" (${future.isReversed ? 'กลับหัว' : 'ตั้งตรง'}) ซึ่งชี้ว่า: ${futureText}`;
             document.getElementById('summary-narrative').textContent = narrative;
 
             // วิเคราะห์พลังงานเด่น
