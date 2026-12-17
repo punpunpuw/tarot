@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarot Card Spread - สุ่มไพ่ทาโรต์ครบ 78 ใบ</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทยและฟอนต์สไตล์หรูหรา -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        thai: ['"Noto Sans Thai"', 'sans-serif'],
+                        serif: ['"Cinzel"', 'serif'],
+                    },
+                    colors: {
+                        mystic: {
+                            950: '#070b19',
+                            900: '#0d142c',
+                            800: '#162044',
+                            700: '#223060',
+                        },
+                        gold: {
+                            200: '#f3e5ab',
+                            300: '#e6c96e',
+                            400: '#d4af37',
+                            500: '#b89022',
+                            600: '#8a6814',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans Thai', sans-serif;
+            background: radial-gradient(circle at top center, #162044 0%, #0d142c 45%, #070b19 100%);
+            min-height: 100vh;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+
+        /* พื้นหลังลวดลายดวงดาวจางๆ */
+        .stars-bg {
+            background-image: 
+                radial-gradient(1px 1px at 20px 30px, #f3e5ab, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 80px 120px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 160px 60px, #d4af37, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 240px 190px, #f3e5ab, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 310px 40px, #ffffff, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 350px 250px;
+            opacity: 0.35;
+        }
+
+        /* เอฟเฟกต์การ์ดพลิก 3D */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 0.9rem;
+        }
+
+        .card-front {
+            transform: rotateY(180deg);
+        }
+
+        /* สไตล์ลวดลายหลังไพ่ */
+        .card-back-pattern {
+            background-color: #0d142c;
+            background-image: 
+                repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.08) 0, rgba(212, 175, 55, 0.08) 1px, transparent 0, transparent 50%),
+                repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.08) 0, rgba(212, 175, 55, 0.08) 1px, transparent 0, transparent 50%);
+            background-size: 16px 16px;
+        }
+
+        /* แสงเงาทองเรืองรอง */
+        .gold-glow {
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.16), inset 0 0 12px rgba(212, 175, 55, 0.08);
+        }
+
+        .gold-glow-hover:hover {
+            box-shadow: 0 0 26px rgba(212, 175, 55, 0.45);
+        }
+
+        /* แอนิเมชันไพ่ลอยเข้ามาบนโต๊ะ */
+        @keyframes dealCard {
+            0% {
+                opacity: 0;
+                transform: translateY(-28px) scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .animate-deal-card {
+            animation: dealCard 0.4s ease-out forwards;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070b19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8a6814;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+    </style>
+</head>
+<body class="relative antialiased selection:bg-gold-400 selection:text-mystic-950">
+
+    <!-- ชั้นพื้นหลังดวงดาว -->
+    <div class="fixed inset-0 stars-bg pointer-events-none z-0"></div>
+
+    <!-- กล่องแจ้งเตือน Toast -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-mystic-800 border border-gold-400/70 text-gold-200 shadow-2xl transition-all duration-300 opacity-0 pointer-events-none -translate-y-4 flex items-center gap-2 text-sm sm:text-base">
+        <span id="toast-icon">✨</span>
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- คอนเทนเนอร์หลัก -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col min-h-screen">
+        
+        <!-- ส่วนหัวเว็บ -->
+        <header class="text-center mb-7">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-mystic-800/80 border border-gold-400/30 text-gold-300 text-xs sm:text-sm tracking-wider mb-3">
+                <span>✦</span>
+                <span id="header-badge" class="font-serif uppercase">Full Deck • 78 Cards</span>
+                <span>✦</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-gold-200 via-gold-400 to-gold-200 drop-shadow-sm mb-2">
+                โต๊ะเปิดไพ่ทาโรต์
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto">
+                กดปุ่ม <span class="text-gold-300 font-medium">"จั่วไพ่เพิ่ม"</span> เพื่อสุ่มไพ่แบบไม่ซ้ำและวางเรียงต่อกันบนโต๊ะ สามารถเลือกสำรับไพ่และคลิกที่ไพ่ใบใดก็ได้เพื่อดูคำทำนายฉบับเต็ม
+            </p>
+        </header>
+
+        <!-- แถบควบคุมหลัก -->
+        <section class="bg-mystic-900/80 backdrop-blur-md border border-gold-400/30 rounded-2xl p-4 sm:p-5 mb-8 shadow-xl">
+            <div class="flex flex-col xl:flex-row items-center justify-between gap-4">
+                
+                <!-- สถานะจำนวนไพ่ + ตัวเลือกกรองสำรับ -->
+                <div class="flex flex-wrap items-center justify-center xl:justify-start gap-3 text-sm sm:text-base">
+                    <!-- ตัวเลือกกรองสำรับ (Deck Filter) -->
+                    <div class="flex items-center gap-2 bg-mystic-950/70 px-3 py-2 rounded-xl border border-gold-400/30">
+                        <span class="text-slate-300 text-xs sm:text-sm whitespace-nowrap">สำรับ:</span>
+                        <select id="deck-filter" onchange="changeDeckFilter()" class="bg-mystic-900 text-gold-200 text-xs sm:text-sm font-medium rounded-lg px-2.5 py-1 border border-gold-400/30 focus:outline-none focus:border-gold-400 cursor-pointer">
+                            <option value="all">ครบ 78 ใบ (Full Deck)</option>
+                            <option value="major">เฉพาะชุดใหญ่ 22 ใบ (Major)</option>
+                            <option value="minor">เฉพาะชุดเล็ก 56 ใบ (Minor)</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-mystic-950/60 px-4 py-2 rounded-xl border border-gold-400/20">
+                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-gold-400 animate-pulse"></span>
+                        <span class="text-slate-300">เปิดแล้ว:</span>
+                        <span id="drawn-count" class="font-bold text-gold-300 text-lg">0</span>
+                        <span class="text-slate-400">/ <span id="total-count">78</span> ใบ</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-mystic-950/60 px-4 py-2 rounded-xl border border-gold-400/20">
+                        <span class="text-slate-300">เหลือในสำรับ:</span>
+                        <span id="remaining-count" class="font-bold text-white text-lg">78</span>
+                        <span class="text-slate-400">ใบ</span>
+                    </div>
+                </div>
+
+                <!-- ปุ่มกดและสวิตช์ -->
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full lg:w-auto">
+                    <!-- สวิตช์โหมดสุ่มไพ่กลับหัว -->
+                    <label class="flex items-center gap-2.5 cursor-pointer select-none group bg-mystic-950/50 px-3.5 py-2.5 rounded-xl border border-gold-400/20">
+                        <span class="text-xs sm:text-sm text-slate-300 group-hover:text-gold-200 transition">สุ่มไพ่กลับหัว</span>
+                        <div class="relative">
+                            <input type="checkbox" id="toggle-reversed" class="sr-only peer" checked>
+                            <div class="w-10 h-5 bg-mystic-800 border border-gold-400/40 rounded-full peer peer-checked:bg-gold-500/80 transition-colors"></div>
+                            <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-gold-200 rounded-full shadow-md transition-transform peer-checked:translate-x-5"></div>
+                        </div>
+                    </label>
+
+                    <!-- ปุ่มจั่วไพ่เพิ่ม -->
+                    <button id="draw-btn" onclick="drawNextCard()" class="py-2.5 px-6 rounded-xl bg-gradient-to-r from-gold-500 via-gold-400 to-gold-500 text-mystic-950 font-bold text-sm sm:text-base shadow-lg gold-glow-hover hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <span>จั่วไพ่เพิ่ม</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                    </button>
+
+                    <!-- ปุ่มรีเซต -->
+                    <button id="reset-btn" onclick="resetDeck()" class="py-2.5 px-4 rounded-xl bg-mystic-800 hover:bg-mystic-700 border border-gold-400/40 text-gold-200 font-medium text-sm sm:text-base active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer" title="เก็บไพ่ทั้งหมดกลับเข้าสำรับ">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                        <span>รีเซต</span>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- พื้นที่โต๊ะวางไพ่ (Spread / Grid Layout) -->
+        <main class="flex-1 flex flex-col">
+            <!-- หน้าต่างว่างเมื่อยังไม่ได้จั่วไพ่ -->
+            <div id="empty-table" class="flex-1 min-h-[340px] flex flex-col items-center justify-center bg-mystic-900/40 border-2 border-dashed border-gold-400/25 rounded-3xl p-8 text-center">
+                <div class="w-24 h-36 mb-5 rounded-xl card-back-pattern border border-gold-400/60 gold-glow flex items-center justify-center cursor-pointer hover:scale-105 transition-transform" onclick="drawNextCard()">
+                    <svg viewBox="0 0 80 120" class="w-16 h-24 text-gold-400/80" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <circle cx="40" cy="60" r="22" stroke-dasharray="3 3"/>
+                        <path d="M40 28 L47 53 L72 60 L47 67 L40 92 L33 67 L8 60 L33 53 Z"/>
+                    </svg>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-semibold text-gold-200 mb-2">สำรับไพ่พร้อมแล้ว</h2>
+                <p class="text-slate-400 text-sm sm:text-base max-w-md">
+                    คลิกที่กองไพ่ด้านบน หรือกดปุ่ม <span class="text-gold-300 font-medium">"จั่วไพ่เพิ่ม"</span> เพื่อเปิดไพ่ใบแรกและวางเรียงบนโต๊ะ
+                </p>
+            </div>
+
+            <!-- กริดแสดงไพ่ที่เปิดแล้วเรียงต่อกัน -->
+            <div id="spread-grid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5">
+                <!-- การ์ดที่เปิดจะถูกเพิ่มเข้ามาต่อกันที่นี่ -->
+            </div>
+        </main>
+
+        <!-- ส่วนท้าย -->
+        <footer class="text-center text-xs text-slate-500 mt-12 pb-2">
+            ออกแบบเพื่อการสะท้อนความคิดและแรงบันดาลใจ • ไพ่ทาโรต์ครบสำรับ 78 ใบ (Major Arcana 22 ใบ • Minor Arcana 56 ใบ)
+        </footer>
+    </div>
+
+    <!-- Modal แสดงรายละเอียดคำทำนายฉบับเต็มเมื่อคลิกไพ่ -->
+    <div id="card-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-mystic-950/80 backdrop-blur-sm transition-opacity" onclick="closeModal(event)">
+        <div class="relative w-full max-w-2xl bg-gradient-to-b from-mystic-800 to-mystic-950 border border-gold-400/60 rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+            
+            <!-- ปุ่มปิด Modal -->
+            <button onclick="closeModal()" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-mystic-900/90 hover:bg-mystic-700 border border-gold-400/40 text-gold-200 flex items-center justify-center transition cursor-pointer" aria-label="ปิดหน้าต่าง">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+
+            <!-- เนื้อหา Modal -->
+            <div class="overflow-y-auto p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 pb-6 border-b border-gold-400/20">
+                    <!-- กรอบรูปสัญลักษณ์ SVG ของไพ่ -->
+                    <div class="w-32 h-48 shrink-0 rounded-xl bg-mystic-950 border-2 border-gold-400/70 gold-glow p-3 flex flex-col items-center justify-between">
+                        <span id="modal-numeral-top" class="font-serif text-xs font-bold text-gold-300">0</span>
+                        <div id="modal-svg" class="w-20 h-20 text-gold-300 transition-transform duration-300"></div>
+                        <span class="text-[10px] font-serif text-gold-400/80 uppercase tracking-widest">Arcana</span>
+                    </div>
+
+                    <!-- ข้อมูลหัวข้อไพ่ -->
+                    <div class="text-center sm:text-left flex-1">
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-2">
+                            <span id="modal-order" class="text-xs px-2.5 py-0.5 rounded-full bg-mystic-900 border border-gold-400/30 text-gold-300">ใบที่ 1</span>
+                            <span id="modal-arcana" class="text-xs px-2.5 py-0.5 rounded-full bg-mystic-900 border border-gold-400/20 text-slate-200">ชุดใหญ่</span>
+                            <span id="modal-orientation" class="text-xs font-semibold px-2.5 py-0.5 rounded-full">ตั้งตรง (Upright)</span>
+                        </div>
+                        <h2 id="modal-name-en" class="font-serif text-2xl sm:text-3xl font-bold text-gold-200 tracking-wide">THE FOOL</h2>
+                        <p id="modal-name-th" class="text-gold-400 text-lg font-medium mt-1">ไพ่ผู้เริ่มต้น / นักเดินทาง</p>
+
+                        <!-- คีย์เวิร์ด -->
+                        <div class="mt-4">
+                            <h4 class="text-xs uppercase tracking-wider text-slate-400 mb-2">คีย์เวิร์ด (Keywords)</h4>
+                            <div id="modal-keywords" class="flex flex-wrap justify-center sm:justify-start gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- คำทำนายหลัก -->
+                <div class="mt-6 space-y-4">
+                    <div class="bg-mystic-900/80 border border-gold-400/30 rounded-xl p-4 sm:p-5">
+                        <h3 id="modal-primary-title" class="text-sm font-semibold text-gold-300 mb-2 flex items-center gap-2">
+                            <span>✦</span> ความหมายของการเปิดไพ่ใบนี้
+                        </h3>
+                        <p id="modal-primary-text" class="text-slate-100 text-sm sm:text-base leading-relaxed"></p>
+                    </div>
+
+                    <!-- ความหมายอีกด้านเปรียบเทียบ -->
+                    <div class="bg-mystic-950/60 border border-slate-700/60 rounded-xl p-4">
+                        <h4 id="modal-secondary-title" class="text-xs font-semibold text-slate-300 mb-1.5">ความหมายอีกด้าน (กลับหัว)</h4>
+                        <p id="modal-secondary-text" class="text-slate-400 text-xs sm:text-sm leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ไอคอน SVG และข้อมูลสีประจำ 4 ธาตุของไพ่ชุดเล็ก (Minor Arcana)
+         */
+        const SUIT_META = {
+            wands: {
+                nameEn: "Wands",
+                nameTh: "ไม้เท้า",
+                element: "ธาตุไฟ",
+                colorClass: "text-amber-400",
+                badgeClass: "bg-amber-950/80 text-amber-300 border border-amber-500/40",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="25" y1="82" x2="72" y2="20"/><path d="M58 38c6-2 12-1 14 4"/><path d="M44 56c-6-2-10-8-8-14"/><path d="M72 20c4-4 8-2 8 2s-4 6-8-2Z"/><path d="M62 24c-2-5 1-10 6-10"/><circle cx="34" cy="70" r="3" fill="currentColor"/></svg>`
+            },
+            cups: {
+                nameEn: "Cups",
+                nameTh: "ถ้วย",
+                element: "ธาตุน้ำ",
+                colorClass: "text-sky-400",
+                badgeClass: "bg-sky-950/80 text-sky-300 border border-sky-500/40",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M28 24h44v18c0 14-10 24-22 24S28 56 28 42V24Z"/><line x1="50" y1="66" x2="50" y2="82"/><line x1="34" y1="82" x2="66" y2="82"/><path d="M34 36c6 4 10 4 16 0s10-4 16 0"/></svg>`
+            },
+            swords: {
+                nameEn: "Swords",
+                nameTh: "ดาบ",
+                element: "ธาตุลม",
+                colorClass: "text-slate-300",
+                badgeClass: "bg-slate-800/90 text-slate-200 border border-slate-400/40",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M50 14l7 14v38H43V28l7-14Z"/><line x1="28" y1="66" x2="72" y2="66"/><line x1="50" y1="66" x2="50" y2="84"/><circle cx="50" cy="86" r="3.5"/></svg>`
+            },
+            pentacles: {
+                nameEn: "Pentacles",
+                nameTh: "เหรียญ",
+                element: "ธาตุดิน",
+                colorClass: "text-emerald-400",
+                badgeClass: "bg-emerald-950/80 text-emerald-300 border border-emerald-500/40",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="32"/><polygon points="50,22 57,43 79,43 61,56 68,77 50,64 32,77 39,56 21,43 43,43"/></svg>`
+            }
+        };
+
+        /**
+         * ข้อมูลไพ่ทาโรต์ชุดใหญ่ (Major Arcana) ครบทั้ง 22 ใบ
+         */
+        const MAJOR_ARCANA = [
+            {
+                id: 0,
+                numeral: "0",
+                nameEn: "THE FOOL",
+                nameTh: "ไพ่ผู้เริ่มต้น / นักเดินทาง",
+                keywordsUp: ["เริ่มต้นใหม่", "อิสระ", "การผจญภัย", "ความเชื่อใจ"],
+                keywordsRev: ["ประมาท", "ขาดความรอบคอบ", "ลังเล", "เสี่ยงเกินไป"],
+                upright: "ถึงเวลาเปิดรับบทใหม่ของชีวิตด้วยใจที่บริสุทธิ์และกล้าหาญ คุณกำลังจะได้พบโอกาสใหม่ๆ ที่น่าตื่นเต้น จงเชื่อมั่นในสัญชาตญาณและก้าวเดินไปข้างหน้า แม้จะยังไม่เห็นปลายทางทั้งหมดก็ตาม",
+                reversed: "ระวังการตัดสินใจที่รีบร้อนหรือขาดการวางแผนที่รัดกุม อาจมีความรู้สึกกลัวที่จะก้าวออกจากกรอบเดิม ลองทบทวนข้อมูลและเตรียมตัวให้พร้อมก่อนลงมือทำ",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="24" r="9"/><path d="M50 33v30"/><path d="M50 42l-18 14"/><path d="M50 42l18-10"/><path d="M68 32l12-8"/><circle cx="80" cy="24" r="4"/><path d="M50 63l-14 22"/><path d="M50 63l12 22"/><path d="M18 85h64" stroke-dasharray="4 4"/></svg>`
+            },
+            {
+                id: 1,
+                numeral: "I",
+                nameEn: "THE MAGICIAN",
+                nameTh: "ไพ่นักมายากล / ผู้สร้างสรรค์",
+                keywordsUp: ["ศักยภาพ", "ลงมือทำ", "ความสามารถ", "ความคิดสร้างสรรค์"],
+                keywordsRev: ["หลอกลวง", "ขาดความมั่นใจ", "พลังงานกระจัดกระจาย", "ใช้พรสวรรค์ผิดทาง"],
+                upright: "คุณมีเครื่องมือ ทักษะ และทรัพยากรทุกอย่างอยู่ในมือแล้ว นี่คือช่วงเวลาทองในการเปลี่ยนความคิดให้กลายเป็นความจริง จงโฟกัสเป้าหมายและลงมือทำอย่างมั่นใจ",
+                reversed: "อาจเกิดความสับสนในทิศทาง หรือรู้สึกว่าตัวเองยังไม่ดีพอจนไม่กล้าเริ่มต้น นอกจากนี้ควรระวังคำพูดหวานหูหรือการสื่อสารที่ไม่ชัดเจนจากคนรอบข้าง",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M35 22c0-6 10-6 15 0s15 6 15 0-10-6-15 0-15-6-15 0Z"/><path d="M50 36v46"/><path d="M32 52h36"/><circle cx="30" cy="70" r="6"/><path d="M64 64l12 12M76 64L64 76"/><path d="M40 82h20"/></svg>`
+            },
+            {
+                id: 2,
+                numeral: "II",
+                nameEn: "THE HIGH PRIESTESS",
+                nameTh: "ไพ่ราชินีพระจันทร์ / นักบวชหญิง",
+                keywordsUp: ["สัญชาตญาณ", "ความสงบ", "ความลับ", "ปัญญาภายใน"],
+                keywordsRev: ["ปิดกั้นความรู้สึก", "ความลับเปิดเผย", "สับสน", "ไม่ฟังเสียงใจตัวเอง"],
+                upright: "คำตอบที่คุณตามหาอยู่ภายในใจของคุณเอง ลองถอยออกมาจากความวุ่นวายและใช้ความเงียบสงบในการสังเกตการณ์ เชื่อในลางสังหรณ์ของคุณให้มากขึ้น",
+                reversed: "คุณอาจกำลังเพิกเฉยต่อความรู้สึกแท้จริงของตัวเอง หรือมีข้อมูลบางอย่างที่ยังไม่ชัดเจน ควรชะลอการตัดสินใจใหญ่ๆ และตรวจสอบข้อเท็จจริงให้รอบด้าน",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M60 22a24 24 0 1 0 0 46 18 18 0 1 1 0-46Z"/><line x1="22" y1="20" x2="22" y2="85"/><line x1="78" y1="20" x2="78" y2="85"/><circle cx="50" cy="80" r="5"/></svg>`
+            },
+            {
+                id: 3,
+                numeral: "III",
+                nameEn: "THE EMPRESS",
+                nameTh: "ไพ่จักรพรรดินี",
+                keywordsUp: ["ความอุดมสมบูรณ์", "ความรัก", "การเติบโต", "ความอบอุ่น"],
+                keywordsRev: ["พึ่งพิงเกินไป", "ละเลยตัวเอง", "คิดสร้างสรรค์ติดขัด", "ขี้หวง"],
+                upright: "ช่วงเวลาแห่งความเจริญงอกงาม ความอบอุ่น และความอุดมสมบูรณ์ ทั้งในเรื่องความสัมพันธ์ การงาน และความคิดสร้างสรรค์ อย่าลืมดูแลและให้รางวัลตัวเองด้วย",
+                reversed: "อาจรู้สึกเหนื่อยล้าจากการดูแลคนอื่นมากเกินไปจนลืมใส่ใจตัวเอง ลองหาจุดสมดุลและให้พื้นที่กับหัวใจตัวเองได้พักผ่อนบ้าง",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M25 44l10-18 15 12 15-12 10 18Z"/><path d="M28 56c0 16 12 28 22 28s22-12 22-28"/><circle cx="50" cy="64" r="7"/></svg>`
+            },
+            {
+                id: 4,
+                numeral: "IV",
+                nameEn: "THE EMPEROR",
+                nameTh: "ไพ่จักรพรรดิ",
+                keywordsUp: ["ความมั่นคง", "ระเบียบวินัย", "ภาวะผู้นำ", "การปกป้อง"],
+                keywordsRev: ["ดื้อรั้น", "เข้มงวดเกินไป", "ขาดการควบคุม", "อำนาจนิยม"],
+                upright: "ความสำเร็จในช่วงนี้มาจากโครงสร้าง วินัย และการวางแผนที่ดี คุณมีพลังในการตัดสินใจอย่างเด็ดขาดและสร้างรากฐานที่มั่นคงให้กับชีวิตหรือโครงการของคุณ",
+                reversed: "ระวังความตึงเครียดจากการพยายามควบคุมทุกสิ่งทุกอย่าง หรือการยึดติดกับกฎเกณฑ์มากเกินไปจนขาดความยืดหยุ่น ลองเปิดรับมุมมองใหม่ๆ ดูบ้าง",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="28" y="32" width="44" height="50" rx="4"/><path d="M36 32V20l14 8 14-8v12"/><circle cx="50" cy="57" r="10"/><line x1="50" y1="47" x2="50" y2="67"/><line x1="40" y1="57" x2="60" y2="57"/></svg>`
+            },
+            {
+                id: 5,
+                numeral: "V",
+                nameEn: "THE HIEROPHANT",
+                nameTh: "ไพ่พระสังฆราช / ผู้ชี้แนะ",
+                keywordsUp: ["คำแนะนำ", "ประเพณี", "การเรียนรู้", "ศีลธรรม"],
+                keywordsRev: ["แหกกฎ", "อิสระทางความคิด", "ต่อต้านระบบเดิม", "ความเชื่อเก่า"],
+                upright: "เป็นเวลาที่ดีในการขอคำปรึกษาจากผู้ใหญ่ ผู้มีประสบการณ์ หรือศึกษาหาความรู้เพิ่มเติม การเดินตามขั้นตอนที่ถูกต้องและยึดมั่นในคุณธรรมจะนำพาความราบรื่นมาให้",
+                reversed: "คุณอาจรู้สึกอึดอัดกับกรอบประเพณีหรือความคาดหวังของสังคม ถึงเวลาตั้งคำถามและค้นหาวิถีทางที่เป็นตัวของตัวเองอย่างแท้จริง",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="50" y1="15" x2="50" y2="85"/><line x1="36" y1="28" x2="64" y2="28"/><line x1="28" y1="44" x2="72" y2="44"/><line x1="38" y1="60" x2="62" y2="60"/></svg>`
+            },
+            {
+                id: 6,
+                numeral: "VI",
+                nameEn: "THE LOVERS",
+                nameTh: "ไพ่คู่รัก / ทางเลือกของหัวใจ",
+                keywordsUp: ["ความรัก", "ความกลมเกลียว", "การตัดสินใจ", "ค่านิยมตรงกัน"],
+                keywordsRev: ["ความไม่ลงรอย", "ลังเลใจ", "ความสัมพันธ์เปราะบาง", "เลือกผิดทาง"],
+                upright: "สื่อถึงความสัมพันธ์ที่อบอุ่น เข้าอกเข้าใจกัน หรือการตัดสินใจครั้งสำคัญที่ต้องใช้ทั้งหัวใจและเหตุผล จงเลือกเส้นทางที่สอดคล้องกับตัวตนและคุณค่าของคุณมากที่สุด",
+                reversed: "อาจเกิดความขัดแย้งหรือความไม่ชัดเจนในความสัมพันธ์ รวมถึงความลังเลที่ทำให้คุณยังไม่กล้าตัดสินใจ ลองกลับมาสื่อสารกันอย่างตรงไปตรงมา",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M50 82s-26-16-26-34a14 14 0 0 1 26-7 14 14 0 0 1 26 7c0 18-26 34-26 34Z"/><circle cx="50" cy="20" r="6"/><line x1="50" y1="26" x2="50" y2="32"/></svg>`
+            },
+            {
+                id: 7,
+                numeral: "VII",
+                nameEn: "THE CHARIOT",
+                nameTh: "ไพ่อัศวินรถศึก / ชัยชนะ",
+                keywordsUp: ["ความมุ่งมั่น", "ชัยชนะ", "ความก้าวหน้า", "การเดินทาง"],
+                keywordsRev: ["ขาดทิศทาง", "อุปสรรค", "ใจร้อนเกินไป", "สูญเสียการควบคุม"],
+                upright: "ความพยายามและความมุ่งมั่นของคุณกำลังจะนำไปสู่ความสำเร็จ แม้จะมีแรงต้านอยู่บ้าง แต่หากคุณควบคุมสติและโฟกัสเป้าหมายให้ชัด ชัยชนะจะเป็นของคุณ",
+                reversed: "อาจรู้สึกเหมือนทุกอย่างหยุดชะงักหรือกำลังวิ่งไปหลายทิศทางพร้อมกัน ลองหยุดพักสักครู่เพื่อจัดลำดับความสำคัญใหม่ก่อนเร่งเครื่องอีกครั้ง",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="34" width="48" height="34" rx="2"/><path d="M36 34V22h28v12"/><circle cx="32" cy="76" r="10"/><circle cx="68" cy="76" r="10"/><path d="M50 42l6 10h-12l6-10Z"/></svg>`
+            },
+            {
+                id: 8,
+                numeral: "VIII",
+                nameEn: "STRENGTH",
+                nameTh: "ไพ่ความเข้มแข็ง",
+                keywordsUp: ["ความกล้าหาญ", "ความอดทน", "ความเมตตา", "พลังใจ"],
+                keywordsRev: ["สงสัยในตัวเอง", "อ่อนล้า", "ควบคุมอารมณ์ไม่ได้", "ท้อแท้"],
+                upright: "พลังที่ยิ่งใหญ่ที่สุดไม่ใช่กำลังกาย แต่คือความอ่อนโยน ความอดทน และการควบคุมอารมณ์ตัวเองได้ คุณมีความแข็งแกร่งมากพอที่จะผ่านพ้นสถานการณ์นี้ไปได้ด้วยดี",
+                reversed: "คุณอาจกำลังรู้สึกเหนื่อยล้าทางใจหรือขาดความมั่นใจในตัวเอง อย่ากดดันตัวเองมากเกินไป และเปิดรับความช่วยเหลือจากคนที่ไว้ใจได้",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 32c0-8 14-8 24 0s24 8 24 0-14-8-24 0-24-8-24 0Z"/><circle cx="50" cy="64" r="18"/><path d="M42 64c2-4 14-4 16 0"/></svg>`
+            },
+            {
+                id: 9,
+                numeral: "IX",
+                nameEn: "THE HERMIT",
+                nameTh: "ไพ่ฤาษี / ผู้แสวงหาปัญญา",
+                keywordsUp: ["การทบทวนตัวเอง", "ความสันโดษ", "แสงสว่างนำทาง", "ปัญญา"],
+                keywordsRev: ["โดดเดี่ยวเกินไป", "เก็บตัว", "หลงทาง", "ไม่ยอมรับความจริง"],
+                upright: "เป็นช่วงเวลาที่เหมาะกับการถอยออกมาอยู่กับตัวเอง ทบทวนสิ่งที่ผ่านมา และค้นหาความหมายที่แท้จริง แสงสว่างจากตะเกียงแห่งปัญญาจะช่วยให้คุณเห็นทางออก",
+                reversed: "การปลีกวิเวกมากเกินไปอาจทำให้คุณรู้สึกเหงาหรือจมอยู่กับความคิดเดิมๆ ลองเปิดประตูใจออกมาพูดคุยกับเพื่อนสนิทหรือผู้คนรอบข้างบ้าง",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="50" y1="15" x2="50" y2="30"/><polygon points="36,30 64,30 70,58 30,58"/><line x1="50" y1="58" x2="50" y2="85"/><path d="M45 44l5-6 5 6-5 6-5-6Z"/></svg>`
+            },
+            {
+                id: 10,
+                numeral: "X",
+                nameEn: "WHEEL OF FORTUNE",
+                nameTh: "ไพ่กงล้อแห่งโชคชะตา",
+                keywordsUp: ["การเปลี่ยนแปลง", "โชคลาภ", "จังหวะชีวิต", "โอกาสใหม่"],
+                keywordsRev: ["จังหวะติดขัด", "ความไม่แน่นอน", "ต่อต้านการเปลี่ยนแปลง", "บทเรียนซ้ำ"],
+                upright: "กงล้อแห่งโชคชะตากำลังหมุนไปในทิศทางที่ดีขึ้น เหตุการณ์ใหม่ๆ หรือโอกาสที่ไม่คาดคิดกำลังเข้ามา จงปรับตัวและคว้าจังหวะสำคัญนี้ไว้ให้ดี",
+                reversed: "ช่วงนี้อาจมีเรื่องไม่เป็นดั่งใจหรือการเปลี่ยนแปลงที่ควบคุมไม่ได้ ขอให้มองว่านี่เป็นเพียงช่วงเวลาชั่วคราว และรักษาความนิ่งสงบเอาไว้",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="32"/><circle cx="50" cy="50" r="14"/><line x1="50" y1="18" x2="50" y2="82"/><line x1="18" y1="50" x2="82" y2="50"/><line x1="27" y1="27" x2="73" y2="73"/><line x1="73" y1="27" x2="27" y2="73"/></svg>`
+            },
+            {
+                id: 11,
+                numeral: "XI",
+                nameEn: "JUSTICE",
+                nameTh: "ไพ่ความยุติธรรม",
+                keywordsUp: ["ความยุติธรรม", "ความจริง", "สมดุล", "เหตุและผล"],
+                keywordsRev: ["ความไม่เป็นธรรม", "หลีกเลี่ยงความรับผิดชอบ", "อคติ", "เสียสมดุล"],
+                upright: "ทุกการกระทำย่อมมีผลลัพธ์ตามมา ความจริงกำลังจะถูกเปิดเผยและทุกอย่างจะได้รับความเป็นธรรม เป็นเวลาที่ดีในการตัดสินใจด้วยเหตุผลและข้อมูลที่ชัดเจน",
+                reversed: "ระวังอคติหรือความลำเอียงทั้งจากตัวเองและผู้อื่น หากมีข้อตกลงหรือเอกสารสำคัญ ควรตรวจสอบรายละเอียดทุกบรรทัดให้ถี่ถ้วน",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="50" y1="18" x2="50" y2="82"/><line x1="22" y1="30" x2="78" y2="30"/><path d="M22 30l-8 24h16l-8-24Z"/><path d="M78 30l-8 24h16l-8-24Z"/><line x1="36" y1="82" x2="64" y2="82"/></svg>`
+            },
+            {
+                id: 12,
+                numeral: "XII",
+                nameEn: "THE HANGED MAN",
+                nameTh: "ไพ่ผู้แขวนตัว / การเปลี่ยนมุมมอง",
+                keywordsUp: ["พักรอ", "ปล่อยวาง", "มุมมองใหม่", "การเสียสละ"],
+                keywordsRev: ["ติดขัด", "ดื้อไม่ยอมปล่อย", "เสียเวลาเปล่า", "ลังเล"],
+                upright: "บางครั้งการหยุดนิ่งเพื่อมองโลกในมุมกลับกัน คือทางออกที่ดีที่สุด อย่าเพิ่งฝืนเร่งรัดสถานการณ์ ให้เวลาทำหน้าที่ของมันแล้วคุณจะเห็นทางสว่าง",
+                reversed: "คุณอาจกำลังยึดติดกับสิ่งที่ควรปล่อยวาง หรือรู้สึกว่าการรอคอยนี้ไม่ได้ให้คำตอบอะไร ลองกล้าตัดสินใจเปลี่ยนแปลงบางอย่างเพื่อเดินต่อ",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="20" x2="78" y2="20"/><line x1="50" y1="20" x2="50" y2="52"/><path d="M50 52l14 14-14 10"/><path d="M50 52l-14 10"/><circle cx="50" cy="78" r="7"/></svg>`
+            },
+            {
+                id: 13,
+                numeral: "XIII",
+                nameEn: "DEATH",
+                nameTh: "ไพ่ความเปลี่ยนแปลง / จุดจบเพื่อเริ่มต้นใหม่",
+                keywordsUp: ["การเปลี่ยนผ่าน", "สิ้นสุดสิ่งเก่า", "การเกิดใหม่", "ปล่อยวาง"],
+                keywordsRev: ["กลัวการเปลี่ยนแปลง", "ยึดติดอดีต", "การเปลี่ยนผ่านช้า", "ไม่ยอมจบ"],
+                upright: "ไพ่ใบนี้ไม่ได้หมายถึงเรื่องร้ายเสมอไป แต่คือการปิดฉากบทเก่าที่หมดวาระแล้ว เพื่อเปิดพื้นที่ให้สิ่งใหม่ที่ดีกว่าและเติบโตกว่าเดิมได้เข้ามาในชีวิต",
+                reversed: "คุณอาจกำลังต่อต้านการเปลี่ยนแปลงที่หลีกเลี่ยงไม่ได้ การโอบรับและปล่อยวางสิ่งที่ผ่านไปแล้วจะช่วยให้หัวใจคุณเบาสบายขึ้นมาก",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="40" r="18"/><path d="M36 52l28 28M64 52L36 80"/><circle cx="43" cy="38" r="3" fill="currentColor"/><circle cx="57" cy="38" r="3" fill="currentColor"/></svg>`
+            },
+            {
+                id: 14,
+                numeral: "XIV",
+                nameEn: "TEMPERANCE",
+                nameTh: "ไพ่ความพอดี / การผสานสมดุล",
+                keywordsUp: ["ความสมดุล", "ความอดทน", "การเยียวยา", "ทางสายกลาง"],
+                keywordsRev: ["เสียสมดุล", "สุดโต่งเกินไป", "ใจร้อน", "ความไม่ลงตัว"],
+                upright: "กุญแจสำคัญในช่วงนี้คือความพอดีและความใจเย็น ค่อยๆ ผสานเรื่องราวต่างๆ เข้าด้วยกันอย่างกลมกลืน ทุกอย่างกำลังค่อยๆ คลี่คลายไปในทางที่สงบและลงตัว",
+                reversed: "ระวังการใช้ชีวิตที่หักโหมหรือสุดโต่งไปด้านใดด้านหนึ่งมากเกินไป ลองกลับมาจัดตารางชีวิตและดูแลสมดุลระหว่างกายกับใจให้ดีขึ้น",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 30h16l-3 18h-10l-3-18Z"/><path d="M58 52h16l-3 18h-10l-3-18Z"/><path d="M40 38c10 0 18 4 22 14" stroke-dasharray="3 3"/><line x1="20" y1="82" x2="80" y2="82"/></svg>`
+            },
+            {
+                id: 15,
+                numeral: "XV",
+                nameEn: "THE DEVIL",
+                nameTh: "ไพ่ปีศาจ / พันธนาการ",
+                keywordsUp: ["ความยึดติด", "สิ่งล่อใจ", "กิเลส", "ความหลงใหล"],
+                keywordsRev: ["ปลดแอก", "หลุดพ้น", "รู้เท่าทันตัวเอง", "คืนสู่อิสระ"],
+                upright: "ระวังการตกอยู่ในกับดักของความอยาก นิสัยเดิมๆ หรือความสัมพันธ์ที่บั่นทอนพลังใจ จำไว้ว่าโซ่ตรวนที่มองเห็นนั้นจริงๆ แล้วคุณเป็นคนเลือกที่จะสวมหรือถอดออกได้เอง",
+                reversed: "ข่าวดีคือคุณกำลังเริ่มรู้เท่าทันสิ่งที่ฉุดรั้งตัวเองเอาไว้ และมีพลังมากพอที่จะตัดวงจรเดิมๆ เพื่อก้าวออกมาสู่อิสรภาพครั้งใหม่",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="50,82 22,28 78,28"/><polygon points="50,28 32,64 68,64"/><circle cx="50" cy="48" r="6"/></svg>`
+            },
+            {
+                id: 16,
+                numeral: "XVI",
+                nameEn: "THE TOWER",
+                nameTh: "ไพ่หอคอยถล่ม",
+                keywordsUp: ["พลิกผันฉับพลัน", "ตื่นรู้", "รื้อโครงสร้างเก่า", "ความจริงเปิดเผย"],
+                keywordsRev: ["เลี่ยงวิกฤตได้", "กลัวการพังทลาย", "ยื้อสิ่งที่ไม่มั่นคง", "ผลกระทบเบาลง"],
+                upright: "อาจมีการเปลี่ยนแปลงอย่างกะทันหันที่ทำให้แผนเดิมสั่นคลอน แต่สิ่งที่พังทลายลงคือโครงสร้างที่ไม่มั่นคงอยู่แล้ว เพื่อให้คุณได้สร้างรากฐานใหม่ที่แข็งแรงและจริงใจกว่าเดิม",
+                reversed: "คุณอาจกำลังพยายามยื้อสิ่งที่ควรจะจบลง หรือสามารถหลีกเลี่ยงความวุ่นวายใหญ่ได้หากยอมรับความจริงและปรับตัวตั้งแต่เนิ่นๆ",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="36" y="34" width="28" height="48"/><path d="M32 34l10-12 16 12"/><path d="M58 14L44 32h12L42 52" stroke-width="2.5"/></svg>`
+            },
+            {
+                id: 17,
+                numeral: "XVII",
+                nameEn: "THE STAR",
+                nameTh: "ไพ่ดวงดาว / ความหวัง",
+                keywordsUp: ["ความหวัง", "แรงบันดาลใจ", "การเยียวยา", "ศรัทธา"],
+                keywordsRev: ["หมดกำลังใจ", "มองโลกในแง่ร้าย", "ขาดแรงบันดาลใจ", "เหนื่อยล้า"],
+                upright: "หลังพายุผ่านไป ท้องฟ้าจะกลับมาสดใสเสมอ ไพ่ใบนี้มอบพลังแห่งความหวัง การเยียวยาจิตใจ และแรงบันดาลใจใหม่ๆ อนาคตข้างหน้าของคุณกำลังส่องแสงนำทาง",
+                reversed: "ช่วงนี้อาจรู้สึกท้อแท้หรือมองไม่เห็นแสงสว่างชั่วคราว ขอให้ใจดีกับตัวเอง พักฟื้นพลังงาน แล้วค่อยๆ เติมความเชื่อมั่นขึ้นมาใหม่ทีละน้อย",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M50 14l8 24 24 8-24 8-8 24-8-24-24-8 24-8 8-24Z"/><circle cx="26" cy="24" r="2"/><circle cx="76" cy="26" r="2"/><circle cx="24" cy="74" r="2"/><circle cx="78" cy="72" r="2"/></svg>`
+            },
+            {
+                id: 18,
+                numeral: "XVIII",
+                nameEn: "THE MOON",
+                nameTh: "ไพ่พระจันทร์ / ภาพลวงตา",
+                keywordsUp: ["ความไม่แน่นอน", "จินตนาการ", "ความกังวล", "จิตใต้สำนึก"],
+                keywordsRev: ["ความจริงกระจ่าง", "คลายความกังวล", "หลุดจากความสับสน", "เข้าใจตัวเอง"],
+                upright: "สิ่งต่างๆ อาจยังไม่ชัดเจนเหมือนเดินอยู่ท่ามกลางแสงจันทร์และสายหมอก ระวังการคิดไปเองหรือความกลัวที่ไม่มีอยู่จริง รอให้สถานการณ์กระจ่างขึ้นก่อนตัดสินใจ",
+                reversed: "เมฆหมอกแห่งความสับสนกำลังค่อยๆ จางหายไป ความจริงเริ่มปรากฏชัดขึ้น และคุณจะเริ่มปล่อยวางความวิตกกังวลที่แบกไว้ได้",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M62 20a26 26 0 1 0 0 46 20 20 0 1 1 0-46Z"/><path d="M18 76c10-6 20-6 30 0s20 6 34 0"/><path d="M22 86c8-4 18-4 28 0s18 4 28 0"/></svg>`
+            },
+            {
+                id: 19,
+                numeral: "XIX",
+                nameEn: "THE SUN",
+                nameTh: "ไพ่พระอาทิตย์ / ความสำเร็จ",
+                keywordsUp: ["ความสุข", "ความสำเร็จ", "พลังงานบวก", "ความชัดเจน"],
+                keywordsRev: ["ความสุขล่าช้า", "มองโลกในแง่ดีเกินไป", "เหนื่อยล้าเล็กน้อย", "ต้องอดทน"],
+                upright: "เป็นไพ่ที่ดีที่สุดใบหนึ่งในสำรับ! สื่อถึงความสุขสดใส ความสำเร็จที่จับต้องได้ พลังงานบวกเต็มเปี่ยม และความชัดเจนในทุกสิ่งที่คุณกำลังลงมือทำ",
+                reversed: "ความสำเร็จและความสุขยังคงรอคุณอยู่ แต่อาจต้องใช้เวลาอีกสักนิด หรือระวังความคาดหวังที่สูงเกินจริง ลองชื่นชมความก้าวหน้าเล็กๆ ในแต่ละวัน",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="18"/><line x1="50" y1="14" x2="50" y2="26"/><line x1="50" y1="74" x2="50" y2="86"/><line x1="14" y1="50" x2="26" y2="50"/><line x1="74" y1="50" x2="86" y2="50"/><line x1="24" y1="24" x2="33" y2="33"/><line x1="67" y1="67" x2="76" y2="76"/><line x1="76" y1="24" x2="67" y2="33"/><line x1="33" y1="67" x2="24" y2="76"/></svg>`
+            },
+            {
+                id: 20,
+                numeral: "XX",
+                nameEn: "JUDGEMENT",
+                nameTh: "ไพ่คำพิพากษา / การตื่นรู้",
+                keywordsUp: ["การตื่นรู้", "โอกาสครั้งที่สอง", "การตัดสินใจสำคัญ", "เสียงเรียกร้อง"],
+                keywordsRev: ["โทษตัวเอง", "พลาดโอกาส", "ไม่ยอมเรียนรู้", "ลังเล"],
+                upright: "ถึงเวลาประเมินสิ่งที่ผ่านมาและก้าวสู่ระดับใหม่ของชีวิต คุณอาจได้รับข่าวดี โอกาสครั้งที่สอง หรือค้นพบเป้าหมายที่หัวใจเรียกร้องอย่างแท้จริง",
+                reversed: "ระวังการจมอยู่กับความผิดพลาดในอดีตหรือการตำหนิตัวเองมากเกินไป ให้บทเรียนเป็นครูแล้วให้อภัยตัวเองเพื่อเดินต่อไปข้างหน้า",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 22l44 26-44 26V22Z"/><path d="M68 48l12-8v16l-12-8Z"/><line x1="24" y1="48" x2="12" y2="48"/></svg>`
+            },
+            {
+                id: 21,
+                numeral: "XXI",
+                nameEn: "THE WORLD",
+                nameTh: "ไพ่โลก / ความสมบูรณ์แบบ",
+                keywordsUp: ["ความสำเร็จสมบูรณ์", "การเติมเต็ม", "การเดินทางไกล", "ปิดฉากอย่างงดงาม"],
+                keywordsRev: ["ยังไม่เสร็จสมบูรณ์", "ขาดอีกนิดเดียว", "วนลูปเดิม", "ความสำเร็จล่าช้า"],
+                upright: "ขอแสดงความยินดี! คุณกำลังเดินทางมาถึงบทสรุปที่งดงามและสมบูรณ์แบบของเป้าหมายหนึ่ง ความพยายามทั้งหมดส่งผลสำเร็จ และพร้อมเปิดสู่โลกใบใหม่ที่กว้างใหญ่กว่าเดิม",
+                reversed: "เป้าหมายอยู่ใกล้แค่เอื้อมแล้ว แต่อาจยังมีรายละเอียดเล็กๆ ที่ต้องเก็บตกให้เรียบร้อย อดทนอีกนิดแล้วคุณจะปิดจบภารกิจนี้ได้อย่างภาคภูมิใจ",
+                svg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="50" rx="26" ry="34"/><ellipse cx="50" cy="50" rx="14" ry="34"/><line x1="24" y1="50" x2="76" y2="50"/><circle cx="50" cy="50" r="6"/></svg>`
+            }
+        ].map(c => ({ ...c, arcana: "major", arcanaLabel: "ชุดใหญ่ • Major" }));
+
+        /**
+         * ฟังก์ชันสร้างไพ่ชุดเล็ก (Minor Arcana) ครบ 56 ใบ (4 ธาตุ × 14 ใบ)
+         */
+        function buildMinorArcana() {
+            const ranks = [
+                { key: "A", nameEn: "ACE", nameTh: "1" },
+                { key: "2", nameEn: "TWO", nameTh: "2" },
+                { key: "3", nameEn: "THREE", nameTh: "3" },
+                { key: "4", nameEn: "FOUR", nameTh: "4" },
+                { key: "5", nameEn: "FIVE", nameTh: "5" },
+                { key: "6", nameEn: "SIX", nameTh: "6" },
+                { key: "7", nameEn: "SEVEN", nameTh: "7" },
+                { key: "8", nameEn: "EIGHT", nameTh: "8" },
+                { key: "9", nameEn: "NINE", nameTh: "9" },
+                { key: "10", nameEn: "TEN", nameTh: "10" },
+                { key: "P", nameEn: "PAGE", nameTh: "มหาดเล็ก" },
+                { key: "N", nameEn: "KNIGHT", nameTh: "อัศวิน" },
+                { key: "Q", nameEn: "QUEEN", nameTh: "ราชินี" },
+                { key: "K", nameEn: "KING", nameTh: "ราชา" }
+            ];
+
+            const meanings = {
+                wands: [
+                    [["เริ่มต้นไฟแรง","แรงบันดาลใจ","โอกาสใหม่"], ["ขาดแรงจูงใจ","เริ่มต้นช้า","พลังกระจัดกระจาย"], "ประกายความคิดและแรงผลักดันใหม่กำลังเกิดขึ้น เหมาะอย่างยิ่งกับการเริ่มต้นโครงการหรือความท้าทายใหม่", "อาจรู้สึกหมดไฟชั่วคราวหรือยังไม่รู้จะเริ่มจากตรงไหน ลองพักเติมแรงบันดาลใจก่อนลงมือ"],
+                    [["วางแผนอนาคต","ทางเลือก","วิสัยทัศน์"], ["ลังเล","กลัวการเปลี่ยนแปลง","วางแผนไม่ชัด"], "คุณกำลังมองเห็นภาพรวมและวางแผนก้าวต่อไปของชีวิต ลองเปิดใจรับโอกาสที่อยู่นอกกรอบเดิม", "ความลังเลอาจทำให้เสียโอกาสดีๆ ลองตัดสินใจเลือกสักทางอย่างมั่นใจ"],
+                    [["ขยับขยาย","ความก้าวหน้า","รอคอยผลลัพธ์"], ["ล่าช้า","อุปสรรคในการขยาย","ผิดหวังเล็กน้อย"], "ความพยายามที่ลงแรงไปเริ่มเห็นผลเป็นรูปธรรม มีโอกาสได้ขยับขยายหรือเดินทางไกลเพื่อความก้าวหน้า", "แผนงานอาจล่าช้ากว่าที่คิดไว้ ขอให้ใจเย็นและปรับกลยุทธ์ให้ยืดหยุ่นขึ้น"],
+                    [["เฉลิมฉลอง","ความมั่นคง","ความสุขในบ้าน"], ["ความไม่สงบ","ปัญหาเล็กน้อยในทีม","ขาดความลงตัว"], "ช่วงเวลาแห่งความยินดี ความลงตัว และบรรยากาศอบอุ่นกับครอบครัวหรือทีมงานที่ไว้ใจ", "อาจมีความเข้าใจผิดเล็กๆ กับคนใกล้ตัว ลองเปิดใจคุยกันอย่างนุ่มนวล"],
+                    [["แข่งขัน","ความขัดแย้งเล็กน้อย","ท้าทาย"], ["เลี่ยงการปะทะ","คลี่คลายปัญหา","ยอมรับความต่าง"], "มีการแข่งขันหรือความคิดเห็นที่แตกต่างกันรอบตัว จงใช้พลังนี้พัฒนาตัวเองและสื่อสารอย่างสร้างสรรค์", "ความตึงเครียดเริ่มลดลง ถึงเวลายอมประนีประนอมเพื่อความสงบสุขของทุกฝ่าย"],
+                    [["ชัยชนะ","การยอมรับ","ความภาคภูมิใจ"], ["ความสำเร็จล่าช้า","มั่นใจเกินไป","ขาดการสนับสนุน"], "ผลงานและความทุ่มเทของคุณกำลังได้รับการชื่นชมและยอมรับจากผู้คนรอบข้าง", "ระวังความประมาทหลังความสำเร็จเล็กๆ หรืออาจต้องรออีกสักนิดกว่าผลงานจะโดดเด่น"],
+                    [["ป้องกันตัว","ยืนหยัด","ความมุ่งมั่น"], ["เหนื่อยล้า","ยอมแพ้ง่าย","ถูกกดดัน"], "คุณต้องยืนหยัดปกป้องจุดยืนหรือผลงานของตัวเอง แม้มีแรงกดดันแต่คุณจะผ่านมันไปได้", "หากรู้สึกเหนื่อยเกินไปที่จะสู้ต่อ ลองถอยกลับมาตั้งหลักและขอความช่วยเหลือดู"],
+                    [["เคลื่อนไหวรวดเร็ว","ข่าวดี","ความคืบหน้า"], ["ชะลอตัว","ความเข้าใจผิด","ใจร้อนเกินไป"], "สถานการณ์กำลังเดินหน้าอย่างรวดเร็ว อาจได้รับข่าวสารหรือข้อความสำคัญที่รอคอยอยู่", "อย่าเร่งรีบจนมองข้ามรายละเอียดสำคัญ ตรวจสอบข้อมูลให้ชัดก่อนตอบกลับ"],
+                    [["อดทน","รอบคอบ","ฮึดสู้โค้งสุดท้าย"], ["หมดแรง","ระแวงเกินไป","แบกภาระหนัก"], "แม้จะผ่านเรื่องเหนื่อยมาเยอะ แต่คุณกำลังใกล้ถึงเส้นชัยแล้ว จงรักษาสติและอดทนอีกนิด", "คุณอาจกำลังแบกรับทุกอย่างไว้คนเดียวมากเกินไป ลองปล่อยวางบางเรื่องลงบ้าง"],
+                    [["ภาระหนัก","ความรับผิดชอบสูง","ใกล้จบงาน"], ["วางภาระลง","แบ่งงานให้คนอื่น","เครียดสะสม"], "ความรับผิดชอบถาโถมเข้ามาพร้อมกัน อย่าลืมจัดลำดับความสำคัญและดูแลสุขภาพด้วย", "ถึงเวลาปล่อยวางงานที่ไม่จำเป็นและกระจายความรับผิดชอบให้คนรอบข้างช่วย"],
+                    [["ข่าวดีเรื่องงาน","ความอยากเรียนรู้","พลังงานใหม่"], ["ขาดความต่อเนื่อง","เบื่อง่าย","ข่าวล่าช้า"], "มีข่าวดีหรือไอเดียใหม่ๆ ที่น่าตื่นเต้นเข้ามา เหมาะกับการเรียนรู้ทักษะใหม่ด้วยใจที่เปิดกว้าง", "ระวังความกระตือรือร้นที่มาไวไปไว ลองโฟกัสทีละเรื่องให้สำเร็จ"],
+                    [["ลงมือทำทันที","กล้าได้กล้าเสีย","เร่งรัด"], ["หุนหันพลันแล่น","เปลี่ยนใจบ่อย","ใจร้อน"], "เต็มไปด้วยพลังและความกระตือรือร้น พร้อมพุ่งไปข้างหน้าเพื่อคว้าเป้าหมายอย่างรวดเร็ว", "ระวังการตัดสินใจที่เร็วเกินไปโดยไม่คิดหน้าคิดหลัง ชะลอจังหวะลงสักนิดจะปลอดภัยกว่า"],
+                    [["มั่นใจในตัวเอง","เสน่ห์","ผู้นำที่อบอุ่น"], ["อารมณ์ร้อน","ขี้อิจฉา","กดดันตัวเอง"], "คุณมีพลังบวก ความมั่นใจ และเสน่ห์ที่ดึงดูดผู้คน จงใช้ความคิดสร้างสรรค์นำทางชีวิต", "ระวังความหงุดหงิดหรือการพยายามควบคุมทุกอย่างจนเกินไป ให้เวลาตัวเองผ่อนคลายบ้าง"],
+                    [["ผู้นำ","วิสัยทัศน์กว้าง","ตัดสินใจเด็ดขาด"], ["เผด็จการ","ใจร้อน","ไม่ฟังคนอื่น"], "ช่วงเวลาที่คุณต้องแสดงความเป็นผู้นำ มองการณ์ไกล และพาทีมหรือชีวิตไปสู่เป้าหมายใหญ่", "ลองเปิดใจรับฟังความคิดเห็นของคนรอบข้างมากขึ้น ความนุ่มนวลจะช่วยให้ชนะใจคนได้ดีกว่า"]
+                ],
+                cups: [
+                    [["ความรักใหม่","ความสุขใจ","เยียวยา"], ["ปิดกั้นหัวใจ","อารมณ์แปรปรวน","รักยังไม่ลงตัว"], "หัวใจกำลังเปิดรับความรัก ความอบอุ่น และความรู้สึกดีๆ ที่เติมเต็มจิตใจของคุณ", "อาจมีความรู้สึกเก็บกดหรือยังเจ็บกับอดีต ลองใจดีกับตัวเองและค่อยๆ เปิดใจทีละน้อย"],
+                    [["ความสัมพันธ์ลงตัว","ความเข้าใจ","หุ้นส่วน"], ["ไม่เข้าใจกัน","เสียสมดุล","สื่อสารคลาดเคลื่อน"], "สื่อถึงความรัก ความเข้าใจ และการจับมือกันอย่างลงตัวทั้งเรื่องส่วนตัวและการงาน", "ความสัมพันธ์อาจมีความน้อยใจหรือขาดการสื่อสารที่ชัดเจน ลองหันหน้ามาคุยกันดีๆ"],
+                    [["สังสรรค์","มิตรภาพ","ความยินดี"], ["ห่างเหิน","เข้าสังคมเหนื่อย","เรื่องซุบซิบ"], "ช่วงเวลาแห่งความสุข การพบปะสังสรรค์กับเพื่อนฝูง หรือฉลองความสำเร็จร่วมกัน", "อาจรู้สึกอยากอยู่เงียบๆ มากกว่าเข้าสังคม หรือระวังความเข้าใจผิดในกลุ่มเพื่อน"],
+                    [["เบื่อหน่าย","ครุ่นคิด","มองข้ามโอกาส"], ["ตื่นตัว","เปิดรับสิ่งใหม่","หลุดจากความเบื่อ"], "คุณอาจกำลังรู้สึกนิ่งๆ เบื่อหน่าย จนมองไม่เห็นโอกาสดีๆ ที่วางอยู่ตรงหน้า", "คุณเริ่มกลับมาสนใจสิ่งรอบตัวและพร้อมเปิดใจรับประสบการณ์ใหม่ๆ อีกครั้งแล้ว"],
+                    [["เสียดาย","ผิดหวัง","จมกับอดีต"], ["ยอมรับความจริง","เยียวยาใจ","ก้าวต่อไป"], "แม้จะมีเรื่องให้เสียดายหรือผิดหวังแต่อย่าลืมว่ายังมีโอกาสและสิ่งดีๆ ที่เหลืออยู่ข้างหลังคุณ", "หัวใจเริ่มคลายความเศร้าและพร้อมให้อภัยตัวเองเพื่อเดินหน้าสู่วันใหม่ที่สดใสขึ้น"],
+                    [["ความทรงจำดีๆ","ความคิดถึง","ความเมตตา"], ["ยึดติดอดีต","โตเป็นผู้ใหญ่","ปล่อยวาง"], "ได้รับพลังบวกจากความทรงจำที่อบอุ่น เพื่อนเก่า หรือคนที่คอยดูแลคุณด้วยความจริงใจ", "ถึงเวลาเก็บความทรงจำดีๆ ไว้ในใจแล้วกลับมาโฟกัสกับปัจจุบันและอนาคต"],
+                    [["ตัวเลือกมากมาย","จินตนาการ","เพ้อฝัน"], ["ตัดสินใจได้ชัด","กลับสู่ความจริง","โฟกัสเป้าหมาย"], "มีตัวเลือกหรือไอเดียเข้ามาหลายอย่างจนเลือกไม่ถูก ระวังอย่าหลงไปกับภาพฝันที่ไม่แน่นอน", "คุณเริ่มแยกแยะระหว่างความฝันกับความจริงได้ชัดเจน และพร้อมเลือกสิ่งที่ดีที่สุดให้ตัวเอง"],
+                    [["เดินจากมา","ค้นหาความหมาย","เปลี่ยนแปลง"], ["ลังเลที่จะไป","ยื้อสิ่งเดิม","กลัวความเหงา"], "คุณพร้อมที่จะก้าวออกจากสิ่งเดิมที่เติมเต็มหัวใจไม่ได้อีกต่อไป เพื่อออกเดินทางตามหาความสุขที่แท้จริง", "อาจยังมีความลังเลใจและผูกพันกับที่เดิม ลองถามตัวเองว่าสิ่งใดทำให้คุณสงบใจที่สุด"],
+                    [["สมหวัง","ความพึงพอใจ","อธิษฐานเป็นจริง"], ["ยังไม่พอใจ","คาดหวังสูงเกินไป","ล่าช้า"], "ไพ่แห่งความสมหวังและความพึงพอใจในสิ่งที่คุณมี ความสุขกำลังเบ่งบานอย่างเต็มที่", "ระวังความคาดหวังที่ไม่มีที่สิ้นสุด ลองมองเห็นและขอบคุณความสุขเล็กๆ ที่มีอยู่ตอนนี้"],
+                    [["ครอบครัวอบอุ่น","ความสุขสมบูรณ์","สงบสุข"], ["ปัญหาในบ้าน","คาดหวังไม่ตรงกัน","ห่างเหิน"], "ความกลมเกลียว ความรัก และความอบอุ่นในครอบครัวหรือความสัมพันธ์ที่ลงตัวที่สุด", "อาจมีเรื่องจุกจิกทำให้บรรยากาศในบ้านไม่ราบรื่น ลองเปิดใจรับฟังกันให้มากขึ้น"],
+                    [["ข้อความจากใจ","ความอ่อนโยน","จินตนาการ"], ["อ่อนไหวเกินไป","ขาดวุฒิภาวะ","ปิดบังความรู้สึก"], "มีข่าวดีทางอารมณ์ ความรัก หรือโอกาสในการแสดงออกทางความคิดสร้างสรรค์อย่างอ่อนโยน", "ระวังอารมณ์ที่อ่อนไหวง่ายหรือการคิดไปเอง ลองสื่อสารความรู้สึกออกมาอย่างตรงไปตรงมา"],
+                    [["โรแมนติก","ทำตามหัวใจ","ข้อเสนอดีๆ"], ["เพ้อฝันเกินจริง","ไม่สม่ำเสมอ","อารมณ์แปรปรวน"], "มีเรื่องราวดีๆ ชวนประทับใจ หรือการเดินทางตามเสียงเรียกร้องของหัวใจอย่างโรแมนติก", "ระวังการให้ความหวังหรือเชื่อใจใครเร็วเกินไปโดยยังไม่เห็นการกระทำที่สม่ำเสมอ"],
+                    [["เห็นอกเห็นใจ","สัญชาตญาณดี","ใจเย็น"], ["อ่อนไหวมากไป","เก็บกด","พึ่งพิงอารมณ์"], "คุณมีความเข้าใจผู้อื่นอย่างลึกซึ้งและสามารถเป็นที่พึ่งทางใจให้กับคนรอบข้างได้ดี", "อย่าลืมดูแลขอบเขตอารมณ์ของตัวเอง เพื่อไม่ให้แบกรับความทุกข์ของคนอื่นมากเกินไป"],
+                    [["มั่นคงทางอารมณ์","เมตตา","ที่ปรึกษาที่ดี"], ["ควบคุมอารมณ์ยาก","เย็นชา","ลังเลในใจ"], "มีความเป็นผู้ใหญ่ทางอารมณ์สูง สงบ นิ่ง และพร้อมประนีประนอมด้วยความเมตตา", "อาจกำลังเก็บซ่อนความรู้สึกบางอย่างไว้จนกดดันตัวเอง ลองเปิดเผยความในใจอย่างสมดุล"]
+                ],
+                swords: [
+                    [["ความชัดเจน","ความคิดเฉียบคม","ความจริง"], ["สับสน","คิดลบ","สื่อสารผิดพลาด"], "ไอเดียและความจริงกำลังปรากฏชัดเจน เหมาะกับการตัดสินใจเรื่องสำคัญด้วยเหตุผล", "ความคิดอาจวุ่นวายหรือตัดสินใจลำบาก ลองเขียนสิ่งที่คิดออกมาเพื่อจัดระเบียบใจ"],
+                    [["ทางแยก","ชั่งใจ","ป้องกันใจตัวเอง"], ["ตัดสินใจได้แล้ว","ความจริงเปิดเผย","คลายความลังเล"], "กำลังเผชิญหน้ากับทางเลือกที่ต้องใช้ทั้งเหตุผลและความรู้สึก ลองเปิดรับข้อมูลให้ครบก่อนเลือก", "ความลังเลกำลังจะจบลง ถึงเวลาถอดผ้าปิดตาแล้วเผชิญหน้ากับความจริงตรงหน้า"],
+                    [["เสียใจ","คำพูดบาดใจ","บทเรียนรัก"], ["เยียวยา","ให้อภัย","พ้นจากความเศร้า"], "อาจมีเรื่องกระทบจิตใจหรือความผิดหวังที่ทำให้เจ็บปวด แต่อย่าลืมว่าเวลาจะช่วยรักษาแผลใจ", "ความเจ็บปวดเริ่มทุเลาลง คุณกำลังเรียนรู้ที่จะให้อภัยและเปิดใจเริ่มต้นใหม่อีกครั้ง"],
+                    [["พักผ่อน","ฟื้นฟูพลัง","ทำสมาธิ"], ["พักผ่อนไม่พอ","ฟุ้งซ่าน","เร่งรีบเกินไป"], "ถึงเวลาหยุดพักจากความเหนื่อยล้าและปล่อยให้สมองได้ชาร์จพลังอย่างเต็มที่ก่อนลุยต่อ", "คุณอาจกำลังฝืนตัวเองมากเกินไปหรือยังคิดวนเวียนไม่หยุด ลองวางงานลงสักครู่"],
+                    [["ความขัดแย้ง","เอาชนะ","ความตึงเครียด"], ["ขอคืนดี","จบข้อพิพาท","ปล่อยวาง"], "ระวังการโต้เถียงที่แม้จะชนะด้วยคำพูดแต่อาจสูญเสียความสัมพันธ์ที่ดีไป", "ถึงเวลาหันกลับมาพูดคุยเพื่อยุติความขัดแย้งและก้าวข้ามปัญหาไปด้วยกัน"],
+                    [["เคลื่อนย้าย","พ้นปัญหา","สู่ที่ที่ดีกว่า"], ["ยังติดอยู่ที่เดิม","กลัวการก้าวผ่าน","อดีตฉุดรั้ง"], "คุณกำลังเดินทางออกจากช่วงเวลาที่ยากลำบากไปสู่บรรยากาศที่สงบและสบายใจมากขึ้น", "แม้จะอยากก้าวไปข้างหน้าแต่ยังมีบางเรื่องค้างคาใจ ค่อยๆ จัดการทีละอย่างแล้วจะผ่านไปได้"],
+                    [["กลยุทธ์","ไหวพริบ","ระวังความลับ"], ["ความจริงปรากฏ","รู้สึกผิด","ปรับแผนใหม่"], "ต้องใช้สติและไหวพริบในการรับมือกับสถานการณ์ รวมถึงระวังการถูกเอาเปรียบหรือปิดบังข้อมูล", "สิ่งที่ถูกซ่อนไว้กำลังเปิดเผย ถึงเวลาทำงานอย่างโปร่งใสและตรงไปตรงมา"],
+                    [["รู้สึกติดกับ","คิดลบกับตัวเอง","กลัว"], ["ปลดล็อก","เห็นทางออก","กล้าลงมือ"], "คุณอาจกำลังรู้สึกว่าตัวเองไร้ทางออก แต่จริงๆ แล้วข้อจำกัดส่วนใหญ่มักมาจากความกลัวในใจ", "คุณเริ่มมองเห็นทางออกจากปัญหาแล้ว และกล้าที่จะปลดปล่อยตัวเองจากความคิดเดิมๆ"],
+                    [["กังวลใจ","นอนไม่หลับ","คิดมาก"], ["คลายความกังวล","ขอความช่วยเหลือ","มองเห็นแสงสว่าง"], "ความเครียดและความคิดวนเวียนตอนกลางคืนอาจทำให้เหนื่อยล้า ลองแบ่งปันเรื่องนี้กับคนที่ไว้ใจ", "พายุในใจกำลังสงบลง คุณเริ่มรู้ตัวว่าปัญหาไม่ได้น่ากลัวอย่างที่คิดไปเอง"],
+                    [["สิ้นสุดวงจร","เหนื่อยล้าเต็มที","เริ่มต้นใหม่"], ["ฟื้นตัว","ผ่านจุดต่ำสุด","เห็นความหวัง"], "สถานการณ์ที่หนักหน่วงกำลังจะจบลงอย่างสมบูรณ์ หลังจากนี้คือจุดเริ่มต้นของฟ้าหลังฝน", "ข่าวดีคือจุดที่ยากที่สุดได้ผ่านพ้นไปแล้ว และคุณกำลังค่อยๆ ฟื้นตัวกลับมาแข็งแรงขึ้น"],
+                    [["ช่างสังเกต","อยากรู้อยากเห็น","ข่าวสาร"], ["พูดไม่คิด","ขี้ระแวง","ข้อมูลคลาดเคลื่อน"], "ช่วงเวลาที่เหมาะกับการสืบค้นข้อมูล เรียนรู้สิ่งใหม่ และสังเกตการณ์อย่างรอบคอบ", "ระวังคำพูดที่อาจทำให้คนอื่นเข้าใจผิด หรือการรีบสรุปเรื่องราวจากข้อมูลที่ไม่ครบ"],
+                    [["มุ่งมั่นรวดเร็ว","กล้าพูดความจริง","ลุยปัญหา"], ["ใจร้อน","พูดจาขวานผ่าซาก","ขาดการวางแผน"], "มีพลังในการจัดการปัญหาและกล้าพูดในสิ่งที่ถูกต้องอย่างตรงไปตรงมา", "ระวังความใจร้อนหรือการปะทะคารมที่รุนแรงเกินไป ลองฟังคนอื่นให้มากขึ้น"],
+                    [["ฉลาดเฉียบแหลม","ตรงไปตรงมา","เป็นอิสระ"], ["เย็นชา","วิจารณ์แรง","ใจแคบ"], "ใช้เหตุผลและประสบการณ์ในการตัดสินใจอย่างชัดเจน ไม่หวั่นไหวไปกับอารมณ์ชั่ววูบ", "ระวังการแสดงออกที่แข็งกระด้างเกินไป ลองเติมความอ่อนโยนเข้าไปในคำพูดบ้าง"],
+                    [["ผู้ทรงปัญญา","ความยุติธรรม","เหตุผลชัดเจน"], ["ใช้อำนาจทางคำพูด","ดุดันเกินไป","ลำเอียง"], "เป็นช่วงเวลาที่ต้องตัดสินใจด้วยความยุติธรรม มองการณ์ไกล และยึดหลักความจริงเป็นสำคัญ", "ระวังการตัดสินผู้อื่นเร็วเกินไปหรือใช้คำพูดกดดันคนรอบข้าง"]
+                ],
+                pentacles: [
+                    [["โอกาสการเงิน","ความมั่นคงใหม่","โชคลาภ"], ["พลาดโอกาส","การเงินชะลอ","ไม่วางแผน"], "โอกาสดีๆ ด้านการเงิน การงาน หรือการสร้างความมั่นคงระยะยาวกำลังเข้ามาหาคุณ", "ระวังการใช้จ่ายเกินตัวหรือการตัดสินใจลงทุนโดยยังไม่ศึกษาข้อมูลให้ดีพอ"],
+                    [["บริหารสมดุล","ทำงานหลายอย่าง","ปรับตัว"], ["ยุ่งเหยิง","เสียสมดุล","หมุนเงินไม่ทัน"], "คุณกำลังจัดการเรื่องงานและการเงินหลายอย่างพร้อมกันได้เป็นอย่างดีด้วยความยืดหยุ่น", "งานหรือรายจ่ายอาจล้นมือเกินไป ลองตัดสิ่งที่ไม่จำเป็นออกแล้วจัดลำดับใหม่"],
+                    [["การทำงานเป็นทีม","ฝีมือ","ความก้าวหน้า"], ["ทำงานไม่เข้าขา","ขาดคุณภาพ","ไม่ฟังกัน"], "ความร่วมมือกับทีมงานหรือผู้เชี่ยวชาญจะช่วยสร้างผลงานที่มีคุณภาพและมั่นคง", "อาจเกิดความขัดแย้งเรื่องหน้าที่หรือมาตรฐานงาน ลองสื่อสารเป้าหมายให้ตรงกัน"],
+                    [["ออมเงิน","ความมั่นคง","หวงแหน"], ["ขี้เหนียวเกินไป","ยึดติดวัตถุ","จ่ายไม่คิด"], "เป็นช่วงเวลาที่ดีในการเก็บออม วางแผนการเงิน และรักษาฐานะให้มั่นคง", "ระวังการยึดติดกับความปลอดภัยมากเกินไปจนไม่กล้าลงทุนหรือแบ่งปัน"],
+                    [["ขัดสนชั่วคราว","เหนื่อยใจ","ต้องการความช่วยเหลือ"], ["ฟื้นตัวทางการเงิน","เริ่มเห็นทางออก","กล้าขอความช่วยเหลือ"], "อาจมีความกังวลเรื่องค่าใช้จ่ายหรือความรู้สึกโดดเดี่ยว แต่อย่าลืมว่ามีคนพร้อมช่วยเหลืออยู่ใกล้ๆ", "สถานการณ์การเงินและความเป็นอยู่กำลังค่อยๆ ดีขึ้นและเริ่มกลับมาหายใจได้คล่องขึ้น"],
+                    [["การแบ่งปัน","ความเมตตา","ได้คืนสมน้ำสมเนื้อ"], ["ไม่เท่าเทียม","เสียเปรียบ","ให้แล้วเหนื่อย"], "ความมีน้ำใจและการช่วยเหลือเกื้อกูลกันจะนำพาความสมดุลและความโชคดีกลับมาให้คุณ", "ระวังความสัมพันธ์หรือข้อตกลงที่ให้และรับไม่สมดุลกัน ลองทบทวนขอบเขตของตัวเอง"],
+                    [["อดทนรอผล","การลงทุน","ทบทวนผลงาน"], ["รีบร้อนหวังผล","เหนื่อยไม่คุ้มค่า","ไม่ก้าวหน้า"], "เมล็ดพันธุ์ที่คุณปลูกไว้กำลังเติบโต ต้องอาศัยความอดทนและการดูแลอย่างต่อเนื่อง", "อาจรู้สึกว่าสิ่งที่ทำมายังไม่เห็นผลทันใจ ลองปรับวิธีทำงานให้มีประสิทธิภาพมากขึ้น"],
+                    [["ความขยัน","พัฒนาฝีมือ","ละเอียดรอบคอบ"], ["เบื่อซ้ำซาก","ขาดความตั้งใจ","ทำงานลวกๆ"], "ความทุ่มเทและใส่ใจในรายละเอียดจะช่วยให้คุณเชี่ยวชาญและประสบความสำเร็จอย่างมั่นคง", "ระวังความเหนื่อยล้าจากการทำงานซ้ำเดิม หรือการทำงานแบบรีบเร่งจนขาดคุณภาพ"],
+                    [["มั่งคั่ง","พึ่งพาตัวเองได้","ภูมิใจ"], ["ใช้จ่ายเกินจำเป็น","พึ่งพาคนอื่น","ขาดความมั่นใจ"], "ผลตอบแทนจากความพยายามทำให้คุณมีความสุข สบายใจ และพึ่งพาตัวเองได้อย่างภาคภูมิใจ", "อย่าลืมวางแผนการใช้เงินระยะยาวและตระหนักในคุณค่าของสิ่งที่ตัวเองสร้างขึ้นมา"],
+                    [["ความมั่นคงระยะยาว","ครอบครัว","มรดก"], ["ปัญหาการเงินในบ้าน","ความไม่มั่นคง","คิดสั้น"], "ความสำเร็จและฐานะที่มั่นคงยั่งยืน พร้อมแบ่งปันความสุขให้กับครอบครัวและคนรุ่นหลัง", "ระวังข้อพิพาทเรื่องเงินๆ ทองๆ กับคนในครอบครัวหรือการวางแผนระยะยาวที่ยังไม่รัดกุม"],
+                    [["โอกาสเรียนรู้เรื่องงาน","การลงทุนเล็กๆ","ขยัน"], ["ผัดวันประกันพรุ่ง","ขาดโฟกัส","เรียนรู้ช้า"], "มีโอกาสใหม่ๆ ด้านการงานหรือการหารายได้เสริมที่ควรค่อยๆ ศึกษาและลงมือทำอย่างจริงจัง", "ระวังความเฉื่อยชาหรือการเริ่มต้นหลายอย่างพร้อมกันแต่ไม่สำเร็จสักอย่าง"],
+                    [["ความรับผิดชอบ","สม่ำเสมอ","เชื่อถือได้"], ["ยึดติดเกินไป","เฉื่อยชา","เบื่องานประจำ"], "แม้จะก้าวไปข้างหน้าอย่างช้าๆ แต่มั่นคงและเชื่อถือได้ ความสม่ำเสมอจะนำพาความสำเร็จมาให้", "ระวังการจมอยู่ในกรอบเดิมจนพลาดโอกาสดีๆ ที่ต้องอาศัยความกล้าในการปรับตัว"],
+                    [["ดูแลเอาใจใส่","ความอุดมสมบูรณ์","จัดการดี"], ["ละเลยตัวเอง","กังวลเรื่องเงิน","เอาใจคนอื่นเกิน"], "คุณสามารถจัดการทั้งเรื่องงาน บ้าน และการเงินได้อย่างอบอุ่น ลงตัว และมีประสิทธิภาพ", "ให้เวลากับการดูแลตัวเองบ้าง อย่ามัวแต่ทำงานหนักหรือดูแลคนอื่นจนหมดพลัง"],
+                    [["ความมั่งคั่ง","นักธุรกิจ","มั่นคงสูงสุด"], ["ยึดติดวัตถุ","ดื้อรั้น","โลภเกินไป"], "ความสำเร็จด้านการงานและการเงินที่แข็งแกร่ง พร้อมวิสัยทัศน์ในการสร้างความมั่งคั่งอย่างยั่งยืน", "ระวังการวัดคุณค่าทุกอย่างด้วยตัวเงินเพียงอย่างเดียว จนละเลยความสุขใจและความสัมพันธ์"]
+                ]
+            };
+
+            const cards = [];
+            let nextId = 22;
+
+            Object.keys(SUIT_META).forEach(suitKey => {
+                const suit = SUIT_META[suitKey];
+                ranks.forEach((rank, idx) => {
+                    const [kwUp, kwRev, upText, revText] = meanings[suitKey][idx];
+                    cards.push({
+                        id: nextId++,
+                        numeral: rank.key,
+                        nameEn: `${rank.nameEn} OF ${suit.nameEn.toUpperCase()}`,
+                        nameTh: `${rank.nameTh}${suit.nameTh}`,
+                        arcana: "minor",
+                        arcanaLabel: `ชุดเล็ก • ${suit.nameTh} (${suit.element})`,
+                        suit: suitKey,
+                        suitMeta: suit,
+                        keywordsUp: kwUp,
+                        keywordsRev: kwRev,
+                        upright: upText,
+                        reversed: revText,
+                        svg: suit.svg
+                    });
+                });
+            });
+
+            return cards;
+        }
+
+        const MINOR_ARCANA = buildMinorArcana();
+        const FULL_DECK = [...MAJOR_ARCANA, ...MINOR_ARCANA];
+
+        // ตัวแปรสถานะ
+        let currentFilter = 'all'; // 'all' | 'major' | 'minor'
+        let deck = [];
+        let spreadCards = []; // [{ card, isReversed }]
+
+        // อ้างอิง DOM Elements
+        const drawnCountEl = document.getElementById('drawn-count');
+        const totalCountEl = document.getElementById('total-count');
+        const remainingCountEl = document.getElementById('remaining-count');
+        const headerBadgeEl = document.getElementById('header-badge');
+        const deckFilterEl = document.getElementById('deck-filter');
+        const toggleReversedEl = document.getElementById('toggle-reversed');
+        const drawBtn = document.getElementById('draw-btn');
+        const emptyTableEl = document.getElementById('empty-table');
+        const spreadGridEl = document.getElementById('spread-grid');
+        const modalEl = document.getElementById('card-modal');
+
+        /**
+         * ดึงชุดไพ่ตามตัวกรองที่เลือกอยู่
+         */
+        function getActivePool() {
+            if (currentFilter === 'major') return MAJOR_ARCANA;
+            if (currentFilter === 'minor') return MINOR_ARCANA;
+            return FULL_DECK;
+        }
+
+        /**
+         * เปลี่ยนตัวกรองสำรับไพ่และรีเซตโต๊ะ
+         */
+        function changeDeckFilter() {
+            currentFilter = deckFilterEl.value;
+            const pool = getActivePool();
+            if (currentFilter === 'major') {
+                headerBadgeEl.textContent = 'Major Arcana • 22 Cards';
+                showToast('เปลี่ยนเป็นสำรับเฉพาะชุดใหญ่ 22 ใบแล้ว', '✨');
+            } else if (currentFilter === 'minor') {
+                headerBadgeEl.textContent = 'Minor Arcana • 56 Cards';
+                showToast('เปลี่ยนเป็นสำรับเฉพาะชุดเล็ก 56 ใบแล้ว', '🃏');
+            } else {
+                headerBadgeEl.textContent = 'Full Deck • 78 Cards';
+                showToast('เปลี่ยนเป็นสำรับครบ 78 ใบแล้ว', '🌟');
+            }
+            deck = shuffleArray(pool);
+            spreadCards = [];
+            spreadGridEl.innerHTML = '';
+            closeModal();
+            updateUI();
+        }
+
+        /**
+         * สับไพ่แบบ Fisher-Yates Shuffle
+         */
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /**
+         * แสดงข้อความแจ้งเตือนชั่วคราว (Toast)
+         */
+        let toastTimer = null;
+        function showToast(message, icon = "✨") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+            
+            toast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        /**
+         * อัปเดตตัวนับและสถานะปุ่ม
+         */
+        function updateUI() {
+            const total = getActivePool().length;
+            drawnCountEl.textContent = spreadCards.length;
+            totalCountEl.textContent = total;
+            remainingCountEl.textContent = deck.length;
+
+            if (spreadCards.length === 0) {
+                emptyTableEl.classList.remove('hidden');
+                spreadGridEl.classList.add('hidden');
+            } else {
+                emptyTableEl.classList.add('hidden');
+                spreadGridEl.classList.remove('hidden');
+            }
+
+            if (deck.length === 0) {
+                drawBtn.disabled = true;
+                drawBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                drawBtn.innerHTML = `<span>เปิดครบ ${total} ใบแล้ว</span>`;
+            } else {
+                drawBtn.disabled = false;
+                drawBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                drawBtn.innerHTML = `
+                    <span>จั่วไพ่เพิ่ม</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                `;
+            }
+        }
+
+        /**
+         * สร้าง Element ของการ์ด 1 ใบเพื่อนำไปวางเรียงต่อกันบนโต๊ะ
+         */
+        function createCardElement(card, isReversed, index) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'perspective-1000 h-72 sm:h-80 cursor-pointer animate-deal-card group';
+            wrapper.onclick = () => openModal(index);
+
+            const inner = document.createElement('div');
+            inner.className = 'card-inner';
+
+            // ด้านหลังไพ่
+            const backFace = `
+                <div class="card-face card-back-pattern border-2 border-gold-400/70 gold-glow flex flex-col items-center justify-center p-3 shadow-xl">
+                    <div class="w-full h-full border border-gold-400/35 rounded-lg flex flex-col items-center justify-center">
+                        <svg viewBox="0 0 80 120" class="w-16 h-24 text-gold-400/80" fill="none" stroke="currentColor" stroke-width="1.2">
+                            <circle cx="40" cy="60" r="22" stroke-dasharray="3 3"/>
+                            <path d="M40 28 L47 53 L72 60 L47 67 L40 92 L33 67 L8 60 L33 53 Z"/>
+                        </svg>
+                    </div>
+                </div>
+            `;
+
+            // ด้านหน้าไพ่
+            const badgeClass = isReversed 
+                ? 'bg-rose-950/90 text-rose-300 border border-rose-500/40' 
+                : 'bg-emerald-950/90 text-emerald-300 border border-emerald-500/40';
+            const badgeText = isReversed ? 'กลับหัว' : 'ตั้งตรง';
+            const iconColor = card.suitMeta ? card.suitMeta.colorClass : 'text-gold-300';
+            const typeTag = card.suitMeta 
+                ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full ${card.suitMeta.badgeClass}">${card.suitMeta.nameTh}</span>`
+                : `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-gold-500/20 text-gold-200 border border-gold-400/40">ชุดใหญ่</span>`;
+
+            const frontFace = `
+                <div class="card-face card-front bg-gradient-to-b from-mystic-800 via-mystic-900 to-mystic-950 border-2 border-gold-400/80 group-hover:border-gold-300 gold-glow group-hover:shadow-[0_0_24px_rgba(212,175,55,0.35)] p-2.5 shadow-xl flex flex-col transition-shadow">
+                    <div class="w-full h-full border border-gold-400/30 rounded-lg p-2.5 flex flex-col items-center justify-between">
+                        <!-- แถบด้านบน: ลำดับที่ + ป้ายสถานะ -->
+                        <div class="w-full flex items-center justify-between text-[11px]">
+                            <span class="font-serif font-bold text-gold-300">#${index + 1}</span>
+                            <span class="font-serif text-gold-200/90 font-semibold">${card.numeral}</span>
+                            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-medium ${badgeClass}">${badgeText}</span>
+                        </div>
+
+                        <!-- สัญลักษณ์ SVG กลางไพ่ -->
+                        <div class="w-full flex-1 my-2 rounded-lg bg-mystic-950/60 border border-gold-400/15 flex flex-col items-center justify-center p-2 overflow-hidden relative">
+                            <div class="w-20 h-20 ${iconColor} transition-transform duration-300 group-hover:scale-110 ${isReversed ? 'rotate-180' : ''}">
+                                ${card.svg}
+                            </div>
+                            <div class="mt-1">${typeTag}</div>
+                        </div>
+
+                        <!-- ชื่อไพ่ด้านล่าง -->
+                        <div class="w-full text-center border-t border-gold-400/20 pt-1.5">
+                            <div class="font-serif text-xs sm:text-sm font-bold text-gold-200 truncate">${card.nameEn}</div>
+                            <div class="text-[11px] text-gold-400/90 truncate mt-0.5">${card.nameTh}</div>
+                            <div class="text-[10px] text-slate-400 mt-1 opacity-70 group-hover:opacity-100 transition">คลิกดูความหมายเต็ม</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            inner.innerHTML = backFace + frontFace;
+            wrapper.appendChild(inner);
+
+            // สั่งพลิกไพ่แบบ 3 มิติหลังจากวางลงบนโต๊ะเล็กน้อย
+            setTimeout(() => {
+                inner.classList.add('is-flipped');
+            }, 90);
+
+            return wrapper;
+        }
+
+        /**
+         * จั่วไพ่ใบใหม่ที่ไม่ซ้ำและนำมาวางเรียงต่อกัน
+         */
+        function drawNextCard() {
+            const total = getActivePool().length;
+            if (deck.length === 0) {
+                showToast(`เปิดครบทั้ง ${total} ใบแล้ว กดรีเซตเพื่อเริ่มใหม่`, "🌟");
+                return;
+            }
+
+            const nextCard = deck.pop();
+            const allowReversed = toggleReversedEl.checked;
+            const isReversed = allowReversed ? Math.random() < 0.35 : false;
+
+            const newIndex = spreadCards.length;
+            spreadCards.push({ card: nextCard, isReversed });
+
+            updateUI();
+
+            const cardEl = createCardElement(nextCard, isReversed, newIndex);
+            spreadGridEl.appendChild(cardEl);
+
+            if (deck.length === 0) {
+                showToast(`คุณเปิดไพ่ครบทั้ง ${total} ใบแล้ว!`, "🌟");
+            }
+        }
+
+        /**
+         * รีเซตและเก็บไพ่ทั้งหมดกลับเข้าสำรับตามตัวกรองปัจจุบัน
+         */
+        function resetDeck() {
+            deck = shuffleArray(getActivePool());
+            spreadCards = [];
+            spreadGridEl.innerHTML = '';
+            closeModal();
+            updateUI();
+            showToast("เก็บไพ่ทั้งหมดและสับสำรับใหม่เรียบร้อย!", "🔄");
+        }
+
+        /**
+         * เปิด Modal แสดงรายละเอียดคำทำนายฉบับเต็ม
+         */
+        function openModal(index) {
+            const item = spreadCards[index];
+            if (!item) return;
+
+            const { card, isReversed } = item;
+
+            document.getElementById('modal-numeral-top').textContent = card.numeral;
+            document.getElementById('modal-order').textContent = `ใบที่ ${index + 1}`;
+            document.getElementById('modal-arcana').textContent = card.arcanaLabel;
+            document.getElementById('modal-name-en').textContent = card.nameEn;
+            document.getElementById('modal-name-th').textContent = card.nameTh;
+
+            const svgContainer = document.getElementById('modal-svg');
+            svgContainer.innerHTML = card.svg;
+            svgContainer.className = `w-20 h-20 transition-transform duration-300 ${card.suitMeta ? card.suitMeta.colorClass : 'text-gold-300'} ${isReversed ? 'rotate-180' : ''}`;
+
+            const orientationEl = document.getElementById('modal-orientation');
+            const primaryTitleEl = document.getElementById('modal-primary-title');
+            const primaryTextEl = document.getElementById('modal-primary-text');
+            const secondaryTitleEl = document.getElementById('modal-secondary-title');
+            const secondaryTextEl = document.getElementById('modal-secondary-text');
+
+            if (isReversed) {
+                orientationEl.textContent = 'กลับหัว (Reversed)';
+                orientationEl.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-950/90 text-rose-300 border border-rose-500/40';
+                primaryTitleEl.innerHTML = `<span>✦</span> ความหมายแบบกลับหัว (Reversed)`;
+                primaryTextEl.textContent = card.reversed;
+                secondaryTitleEl.textContent = 'ความหมายแบบตั้งตรง (Upright) สำหรับเปรียบเทียบ';
+                secondaryTextEl.textContent = card.upright;
+            } else {
+                orientationEl.textContent = 'ตั้งตรง (Upright)';
+                orientationEl.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/40';
+                primaryTitleEl.innerHTML = `<span>✦</span> ความหมายแบบตั้งตรง (Upright)`;
+                primaryTextEl.textContent = card.upright;
+                secondaryTitleEl.textContent = 'ความหมายแบบกลับหัว (Reversed) สำหรับเปรียบเทียบ';
+                secondaryTextEl.textContent = card.reversed;
+            }
+
+            const keywords = isReversed ? card.keywordsRev : card.keywordsUp;
+            document.getElementById('modal-keywords').innerHTML = keywords.map(kw => 
+                `<span class="px-3 py-1 rounded-full text-xs sm:text-sm bg-mystic-900 border border-gold-400/30 text-gold-200">${kw}</span>`
+            ).join('');
+
+            modalEl.classList.remove('hidden');
+            modalEl.classList.add('flex');
+        }
+
+        /**
+         * ปิด Modal
+         */
+        function closeModal() {
+            modalEl.classList.add('hidden');
+            modalEl.classList.remove('flex');
+        }
+
+        // ปิด Modal เมื่อกดปุ่ม Esc
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // เริ่มต้นสับสำรับเมื่อโหลดหน้าเว็บ
+        window.onload = function () {
+            deck = shuffleArray(getActivePool());
+            updateUI();
+        };
+    </script>
+</body>
+</html>
