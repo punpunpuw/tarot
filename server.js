@@ -12,11 +12,10 @@ import deck from './deck.json' with { type: 'json' };
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
-const SECRET = process.env.OMISE_SECRET_KEY || '';
 const PRICE_THB = Number(process.env.PRICE_THB || 20);
-const WEBHOOK_PATH = process.env.WEBHOOK_PATH || '/api/webhooks/omise';
 const MIN_THB = 20;
 
+// TEST MODE ONLY: this version never contacts Omise or any payment provider.
 if (!Number.isInteger(PRICE_THB) || PRICE_THB < MIN_THB || PRICE_THB > 150000) {
   throw new Error(`PRICE_THB must be a whole number from ${MIN_THB} to 150000.`);
 }
@@ -47,35 +46,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const createLimiter = rateLimit({ windowMs: 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false });
 const statusLimiter = rateLimit({ windowMs: 60 * 1000, limit: 90, standardHeaders: 'draft-7', legacyHeaders: false });
-
-function requireConfigured() {
-  if (!SECRET || SECRET.includes('REPLACE_ME')) {
-    const err = new Error('ระบบชำระเงินยังไม่ได้ตั้งค่า Secret Key');
-    err.status = 503;
-    throw err;
-  }
-}
-
-async function omiseRequest(method, endpoint, form) {
-  requireConfigured();
-  const headers = {
-    Authorization: `Basic ${Buffer.from(`${SECRET}:`).toString('base64')}`,
-    Accept: 'application/json'
-  };
-  let body;
-  if (form) {
-    headers['Content-Type'] = 'application/x-www-form-urlencoded';
-    body = new URLSearchParams(form).toString();
-  }
-  const response = await fetch(`https://api.omise.co${endpoint}`, { method, headers, body, signal: AbortSignal.timeout(15000) });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const err = new Error(data?.message || `Payment provider returned HTTP ${response.status}`);
-    err.status = 502;
-    throw err;
-  }
-  return data;
-}
+const mockPayLimiter = rateLimit({ windowMs: 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false });
 
 function secureShuffleSpread() {
   const pool = [...deck];
@@ -87,97 +58,107 @@ function secureShuffleSpread() {
 }
 
 const findOrder = db.prepare('SELECT * FROM orders WHERE id = ?');
-const markPaid = db.prepare(`UPDATE orders SET status='paid', paid_at=COALESCE(paid_at, ?) WHERE id=? AND status!='paid'`);
-
-async function verifyAndUpdate(order) {
-  if (order.status === 'paid') return order;
-  const charge = await omiseRequest('GET', `/charges/${encodeURIComponent(order.charge_id)}`);
-  const exactMatch = charge.amount === order.amount && String(charge.currency).toUpperCase() === 'THB';
-  if (charge.status === 'successful' && charge.paid === true && exactMatch) {
-    markPaid.run(new Date().toISOString(), order.id);
-    return findOrder.get(order.id);
-  }
-  if (charge.status === 'failed' || charge.status === 'expired') {
-    db.prepare('UPDATE orders SET status=? WHERE id=? AND status!=\'paid\'').run(charge.status, order.id);
-    return findOrder.get(order.id);
-  }
-  return order;
-}
+const markPaid = db.prepare(`
+  UPDATE orders
+  SET status='paid', paid_at=COALESCE(paid_at, ?)
+  WHERE id=? AND status='pending'
+`);
 
 app.get('/api/config', (_req, res) => {
-  res.json({ amount: PRICE_THB, currency: 'THB', paymentMethod: 'PromptPay', minimumAmount: MIN_THB });
+  res.json({
+    amount: PRICE_THB,
+    currency: 'THB',
+    paymentMethod: 'MOCK',
+    provider: 'mock',
+    testMode: true,
+    minimumAmount: MIN_THB
+  });
 });
 
-app.post('/api/orders', createLimiter, async (_req, res) => {
+// Creates a local test order only. No QR code or real payment is created.
+app.post('/api/orders', createLimiter, (_req, res) => {
   try {
-    requireConfigured();
     const amount = PRICE_THB * 100;
     const orderId = randomUUID();
     const spread = secureShuffleSpread();
 
-    // The amount is taken only from server configuration, never from browser input.
-    const charge = await omiseRequest('POST', '/charges', {
-      amount: String(amount),
+    db.prepare(`
+      INSERT INTO orders (id, charge_id, amount, status, spread_json, created_at)
+      VALUES (?, ?, ?, 'pending', ?, ?)
+    `).run(
+      orderId,
+      `mock_${orderId}`,
+      amount,
+      JSON.stringify(spread),
+      new Date().toISOString()
+    );
+
+    res.status(201).json({
+      orderId,
+      status: 'pending',
+      amount: PRICE_THB,
       currency: 'THB',
-      'source[type]': 'promptpay',
-      description: `MOON DECK reading ${orderId}`
+      provider: 'mock',
+      testMode: true
     });
-
-    const qrUrl = charge?.source?.scannable_code?.image?.download_uri;
-    if (!charge?.id || !qrUrl || charge.amount !== amount || String(charge.currency).toUpperCase() !== 'THB') {
-      throw new Error('ผู้ให้บริการไม่ได้ส่งข้อมูล QR ที่ถูกต้องกลับมา');
-    }
-
-    db.prepare(`INSERT INTO orders (id, charge_id, amount, status, spread_json, qr_url, created_at)
-      VALUES (?, ?, ?, 'pending', ?, ?, ?)`)
-      .run(orderId, charge.id, amount, JSON.stringify(spread), qrUrl, new Date().toISOString());
-
-    res.status(201).json({ orderId, status: 'pending', amount: PRICE_THB, currency: 'THB', qrUrl });
   } catch (err) {
-    console.error('create order failed:', err.message);
-    res.status(err.status || 502).json({ error: err.status === 503 ? err.message : 'สร้างรายการชำระเงินไม่สำเร็จ กรุณาลองใหม่ภายหลัง' });
+    console.error('create mock order failed:', err.message);
+    res.status(500).json({ error: 'สร้างรายการทดสอบไม่สำเร็จ กรุณาลองใหม่' });
   }
 });
 
-app.get('/api/orders/:id', statusLimiter, async (req, res) => {
-  try {
-    const order = findOrder.get(req.params.id);
-    if (!order) return res.status(404).json({ error: 'ไม่พบรายการนี้' });
-    const latest = await verifyAndUpdate(order);
-    const result = { orderId: latest.id, status: latest.status };
-    if (latest.status === 'pending') result.qrUrl = latest.qr_url;
-    if (latest.status === 'paid') result.spread = JSON.parse(latest.spread_json);
-    res.json(result);
-  } catch (err) {
-    console.error('check order failed:', err.message);
-    res.status(502).json({ error: 'ตรวจสอบสถานะการชำระเงินไม่สำเร็จ กรุณาลองอีกครั้ง' });
+// Test-only simulation. Anyone holding this order ID can simulate payment.
+// Never use this endpoint for real sales or production payments.
+app.post('/api/orders/:id/mock-pay', mockPayLimiter, (req, res) => {
+  const order = findOrder.get(req.params.id);
+  if (!order) return res.status(404).json({ error: 'ไม่พบรายการนี้' });
+  // Do not allow this test endpoint to mark any legacy/provider order as paid.
+  if (!String(order.charge_id).startsWith('mock_')) {
+    return res.status(409).json({ error: 'รายการนี้ไม่ใช่รายการทดสอบ' });
   }
+
+  if (order.status === 'pending') {
+    markPaid.run(new Date().toISOString(), order.id);
+  }
+
+  const latest = findOrder.get(order.id);
+  if (latest.status !== 'paid') {
+    return res.status(409).json({ error: 'รายการนี้ไม่สามารถจำลองการชำระเงินได้' });
+  }
+
+  res.json({
+    orderId: latest.id,
+    status: latest.status,
+    spread: JSON.parse(latest.spread_json),
+    testMode: true
+  });
 });
 
-// Omise sends charge.complete events here. Never trust the webhook body alone:
-// fetch the charge from Omise and verify amount, currency, paid flag and status.
-app.post(WEBHOOK_PATH, async (req, res) => {
-  try {
-    const event = req.body;
-    const chargeId = event?.data?.id;
-    if (event?.key !== 'charge.complete' || !chargeId) return res.status(200).send('ignored');
-    const order = db.prepare('SELECT * FROM orders WHERE charge_id=?').get(chargeId);
-    if (!order) return res.status(200).send('unknown charge');
-    await verifyAndUpdate(order);
-    return res.status(200).send('ok');
-  } catch (err) {
-    console.error('webhook verification failed:', err.message);
-    return res.status(500).send('verification failed');
+app.get('/api/orders/:id', statusLimiter, (req, res) => {
+  const order = findOrder.get(req.params.id);
+  if (!order) return res.status(404).json({ error: 'ไม่พบรายการนี้' });
+
+  const result = {
+    orderId: order.id,
+    status: order.status,
+    testMode: true
+  };
+
+  if (order.status === 'paid') {
+    result.spread = JSON.parse(order.spread_json);
   }
+
+  res.json(result);
 });
 
-app.get('/health', (_req, res) => res.json({ ok: true }));
+app.get('/health', (_req, res) => res.json({ ok: true, mode: 'test' }));
+
 app.use((err, _req, res, _next) => {
   console.error(err);
   res.status(500).json({ error: 'เกิดข้อผิดพลาดภายในระบบ' });
 });
 
 app.listen(PORT, () => {
-  console.log(`MOON DECK server running on http://localhost:${PORT}`);
-  console.log(`PromptPay amount: THB ${PRICE_THB}`);
+  console.log(`MOON DECK TEST server running on port ${PORT}`);
+  console.log(`TEST MODE ONLY — no real payments. Display price: THB ${PRICE_THB}`);
 });
