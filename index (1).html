@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1023" />
+  <meta name="description" content="สุ่มไพ่ทาโรต์ 3 ใบ อดีต ปัจจุบัน อนาคต พร้อมคำแปลความหมายภาษาไทยเพื่อความบันเทิงและการสะท้อนตัวเอง" />
+  <title>MOON DECK — เปิดไพ่ทาโรต์ 3 ใบ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090d1d;
+      --panel: rgba(18, 25, 48, .82);
+      --panel-2: #141d37;
+      --line: rgba(218, 190, 130, .22);
+      --gold: #d9bd7a;
+      --gold-bright: #f0dca8;
+      --muted: #9aa4bd;
+      --text: #f3f0e8;
+      --lavender: #b6a5e8;
+      --mint: #9bc9b9;
+      --rose: #d9a4ad;
+      --shadow: 0 24px 70px rgba(0,0,0,.34);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% -15%, rgba(95,83,147,.31), transparent 47%),
+        radial-gradient(ellipse at 0% 60%, rgba(50,83,115,.14), transparent 38%),
+        var(--bg);
+      font-family: 'Noto Sans Thai', 'Manrope', sans-serif;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+      opacity: .3;
+      background-image: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 140px 90px, #d9bd7a, transparent), radial-gradient(1px 1px at 250px 170px, #fff, transparent);
+      background-size: 310px 230px;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1120px, calc(100% - 36px)); margin: 0 auto; padding: 34px 0 46px; }
+    .topline { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:52px; }
+    .brand { display:flex; align-items:center; gap:11px; letter-spacing:.13em; font:600 13px 'Manrope', sans-serif; color:var(--gold-bright); }
+    .brand-mark { width:34px; height:34px; display:grid; place-items:center; border:1px solid var(--line); border-radius:50%; color:var(--gold); font-size:18px; box-shadow:0 0 25px rgba(217,189,122,.12); }
+    .top-note { color:#8590aa; font:500 11px 'Manrope', sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+    .hero { text-align:center; max-width:760px; margin:0 auto 36px; }
+    .eyebrow { color:var(--gold); font:600 11px 'Manrope', sans-serif; letter-spacing:.24em; text-transform:uppercase; }
+    h1 { margin:13px 0 12px; font:800 clamp(40px, 7vw, 66px)/1.06 'Manrope', sans-serif; letter-spacing:-.035em; color:#f3e8ce; }
+    h1 span { color:var(--gold); }
+    .hero p { margin:0 auto; max-width:620px; color:#aab2c6; font-size:14px; line-height:1.9; font-weight:300; }
+    .ornament { display:flex; align-items:center; justify-content:center; gap:13px; margin:20px auto 0; color:var(--gold); opacity:.8; }
+    .ornament::before,.ornament::after { content:''; display:block; width:58px; height:1px; background:linear-gradient(90deg, transparent, var(--gold)); }
+    .ornament::after { transform:rotate(180deg); }
+    .control-panel { background:linear-gradient(145deg, rgba(23,32,60,.88), rgba(12,18,37,.92)); border:1px solid var(--line); border-radius:22px; padding:22px; box-shadow:var(--shadow); backdrop-filter:blur(15px); }
+    .control-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .field label,.field-label { display:block; margin:0 0 8px; color:#c5cad6; font-size:12px; font-weight:500; }
+    .field select,.field input { width:100%; min-height:46px; padding:11px 13px; color:var(--text); background:#0d142a; border:1px solid rgba(218,190,130,.2); border-radius:11px; outline:none; transition:border-color .2s, box-shadow .2s; }
+    .field select:focus,.field input:focus { border-color:var(--gold); box-shadow:0 0 0 3px rgba(217,189,122,.1); }
+    .field input::placeholder { color:#727d96; }
+    .options-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:15px; margin-top:18px; padding-top:17px; border-top:1px solid rgba(218,190,130,.12); }
+    .toggle { display:flex; align-items:center; gap:10px; color:#b6bed0; font-size:12px; cursor:pointer; user-select:none; }
+    .toggle input { position:absolute; opacity:0; pointer-events:none; }
+    .switch { width:39px; height:22px; padding:3px; border-radius:99px; background:#303a54; transition:background .2s; }
+    .switch::after { content:''; display:block; width:16px; height:16px; background:#d9ddea; border-radius:50%; transition:transform .2s; }
+    .toggle input:checked + .switch { background:#a88b4c; }
+    .toggle input:checked + .switch::after { transform:translateX(17px); background:#fff1c9; }
+    .deck-count { display:flex; gap:8px; align-items:center; color:#8792aa; font:500 11px 'Manrope', sans-serif; letter-spacing:.05em; }
+    .deck-count strong { color:var(--gold-bright); font-size:13px; }
+    .actions { display:flex; justify-content:center; align-items:center; gap:11px; margin-top:20px; }
+    .btn { min-height:47px; border-radius:12px; padding:12px 21px; border:1px solid transparent; font-size:13px; font-weight:600; transition:transform .18s, filter .18s, background .18s; }
+    .btn:hover { transform:translateY(-2px); filter:brightness(1.08); }
+    .btn:active { transform:translateY(0) scale(.98); }
+    .btn-primary { color:#17182a; background:linear-gradient(120deg,#ebd69d,#c8a65c); box-shadow:0 8px 24px rgba(201,166,92,.16); }
+    .btn-secondary { color:#d8c69f; background:rgba(255,255,255,.035); border-color:rgba(218,190,130,.25); }
+    .btn:focus-visible { outline:2px solid var(--gold-bright); outline-offset:3px; }
+    .spread-heading { display:flex; justify-content:space-between; align-items:end; gap:16px; margin:49px 0 19px; }
+    .spread-heading h2 { margin:0; color:#f0e7d2; font:700 23px 'Manrope',sans-serif; }
+    .spread-heading p { margin:6px 0 0; color:#8e99b1; font-size:11px; }
+    .spread-status { color:var(--gold); font:600 10px 'Manrope',sans-serif; letter-spacing:.15em; }
+    .cards-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; perspective:1200px; }
+    .card-slot { min-width:0; text-align:center; }
+    .position-label { margin:0 0 11px; color:#c9b78e; font:600 10px 'Manrope',sans-serif; letter-spacing:.16em; text-transform:uppercase; }
+    .position-label small { display:block; margin-top:4px; color:#818ca5; font:400 11px 'Noto Sans Thai',sans-serif; letter-spacing:0; text-transform:none; }
+    .tarot-card { width:100%; max-width:245px; aspect-ratio: .665; margin:0 auto; position:relative; padding:7px; border-radius:13px; border:1px solid rgba(222,194,134,.68); background:linear-gradient(145deg,#26304d,#10172e 55%,#1e2541); box-shadow:0 18px 32px rgba(0,0,0,.32), 0 0 30px rgba(210,182,116,.07); transform-style:preserve-3d; transition:transform .5s, box-shadow .3s; cursor:pointer; }
+    .tarot-card:hover { transform:translateY(-5px) rotateY(-2deg); box-shadow:0 24px 40px rgba(0,0,0,.38),0 0 28px rgba(210,182,116,.14); }
+    .card-border { height:100%; width:100%; border:1px solid rgba(222,194,134,.32); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:12px 9px; position:relative; overflow:hidden; background:radial-gradient(ellipse at 50% 45%,rgba(180,157,215,.12),transparent 58%); }
+    .card-border::before,.card-border::after { content:'✧'; position:absolute; color:rgba(225,201,151,.48); font-size:15px; }
+    .card-border::before { top:5px; left:7px; }.card-border::after { bottom:5px; right:7px; }
+    .card-number { color:#d8c18d; font:600 10px 'Manrope',sans-serif; letter-spacing:.13em; }
+    .card-symbol { width:clamp(68px,10vw,100px); height:clamp(68px,10vw,100px); display:grid; place-items:center; border-radius:50%; border:1px solid rgba(218,190,130,.3); background:radial-gradient(circle,rgba(217,189,122,.14),rgba(217,189,122,.015) 68%); font-size:clamp(36px,5vw,53px); filter:drop-shadow(0 5px 14px rgba(230,204,145,.18)); }
+    .card-art-wrap { flex:1 1 auto; width:100%; min-height:0; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:4px; }
+    .card-art { display:block; width:100%; height:100%; min-height:0; object-fit:contain; object-position:center; }
+    .card-art-fallback { width:100%; height:100%; display:grid; place-items:center; font-size:clamp(42px,6vw,64px); color:var(--gold-bright); background:radial-gradient(circle,rgba(217,189,122,.15),transparent 70%); }
+    .card-art.image-load-error { display:none; }
+    .card-name-en { color:#f0dfb7; font:600 clamp(10px,1.25vw,13px) 'Manrope',serif; letter-spacing:.07em; text-transform:uppercase; text-align:center; }
+    .card-name-th { color:#d3bd8d; font-size:12px; font-weight:500; text-align:center; }
+    .card-orientation { color:#8fae9e; font:600 9px 'Manrope',sans-serif; letter-spacing:.14em; }
+    .tarot-card.reversed .card-border { transform:rotate(180deg); }
+    .tarot-card.dealt { animation:deal .72s cubic-bezier(.2,.75,.25,1) both; }
+    @keyframes deal { from { opacity:0; transform:translateY(24px) rotateY(40deg) scale(.92); } to { opacity:1; transform:translateY(0) rotateY(0) scale(1); } }
+    .card-placeholder { max-width:245px; width:100%; aspect-ratio:.665; margin:0 auto; display:grid; place-items:center; border:1px dashed rgba(218,190,130,.3); border-radius:13px; background:rgba(19,27,50,.42); color:#a58d5c; }
+    .placeholder-inner { width:76%; height:90%; border:1px solid rgba(218,190,130,.22); border-radius:8px; display:grid; place-items:center; background:repeating-linear-gradient(45deg,transparent,transparent 10px,rgba(218,190,130,.025) 10px,rgba(218,190,130,.025) 11px); font-size:35px; }
+    .card-hint { margin:11px 0 0; color:#818ca5; font-size:11px; }
+    .reading { display:none; margin:37px 0 0; padding:25px; border:1px solid var(--line); border-radius:20px; background:linear-gradient(145deg,rgba(22,31,57,.94),rgba(12,18,36,.96)); box-shadow:var(--shadow); animation:fadeUp .55s ease both; }
+    .reading.visible { display:block; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(15px); } to { opacity:1; transform:translateY(0); } }
+    .reading-top { display:flex; justify-content:space-between; align-items:center; gap:15px; padding-bottom:17px; border-bottom:1px solid rgba(218,190,130,.15); }
+    .reading-top h3 { margin:0; color:#f0dfb7; font:700 23px 'Manrope',sans-serif; }
+    .reading-top p { margin:4px 0 0; color:#8f9ab1; font-size:11px; }
+    .reading-tag { padding:6px 10px; border:1px solid rgba(218,190,130,.25); border-radius:20px; color:var(--gold); font:600 9px 'Manrope',sans-serif; letter-spacing:.13em; white-space:nowrap; }
+    .question-callout { margin:17px 0 0; padding:12px 14px; border-radius:10px; background:rgba(182,165,232,.08); border-left:2px solid var(--lavender); color:#d7d0e9; font-size:12px; line-height:1.8; }
+    .narrative { margin-top:20px; }
+    .section-kicker { margin:0 0 8px; color:var(--gold); font:600 10px 'Manrope',sans-serif; letter-spacing:.15em; text-transform:uppercase; }
+    .narrative p { margin:0; color:#c4cada; font-size:13px; line-height:2; }
+    .interpretations { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:22px; }
+    .interpretation { border:1px solid rgba(218,190,130,.14); border-radius:12px; padding:14px; background:rgba(7,12,27,.35); }
+    .interpretation .step { color:var(--gold); font:600 9px 'Manrope',sans-serif; letter-spacing:.14em; }
+    .interpretation h4 { margin:7px 0 6px; color:#eee2c7; font-size:13px; }
+    .interpretation p { margin:0; color:#aeb7c9; font-size:11px; line-height:1.9; }
+    .advice { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:13px; }
+    .advice-box { padding:15px; border-radius:12px; background:rgba(155,201,185,.06); border:1px solid rgba(155,201,185,.16); }
+    .advice-box h4 { margin:0 0 6px; color:var(--mint); font-size:12px; }
+    .advice-box p { margin:0; color:#b3c1c4; font-size:11px; line-height:1.9; }
+    .disclaimer { margin:23px auto 0; max-width:720px; color:#6f7b95; text-align:center; font-size:10px; line-height:1.8; }
+    .footer { margin-top:49px; padding-top:18px; border-top:1px solid rgba(218,190,130,.1); display:flex; align-items:center; justify-content:space-between; gap:12px; color:#737e98; font:500 10px 'Manrope',sans-serif; letter-spacing:.08em; }
+    .toast { position:fixed; z-index:10; left:50%; bottom:24px; transform:translate(-50%,20px); opacity:0; pointer-events:none; padding:11px 16px; border:1px solid rgba(218,190,130,.35); border-radius:12px; background:#18213b; color:#f1dfb6; font-size:12px; box-shadow:var(--shadow); transition:all .25s; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .modal { position:fixed; inset:0; z-index:20; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(3,6,15,.82); backdrop-filter:blur(9px); }
+    .modal.open { display:flex; }
+    .modal-box { width:min(520px,100%); max-height:85vh; overflow:auto; position:relative; padding:25px; border:1px solid rgba(218,190,130,.35); border-radius:18px; background:linear-gradient(145deg,#1b2543,#0d1429); box-shadow:var(--shadow); }
+    .modal-close { position:absolute; top:13px; right:14px; width:32px; height:32px; border-radius:50%; color:#d9c79c; border:1px solid var(--line); background:transparent; }
+    .modal-box h3 { margin:0 40px 4px 0; color:#f0dfb7; font:600 25px 'Manrope',serif; }
+    .modal-sub { color:#bba77a; font-size:12px; }
+    .modal-box p { color:#c1c8d6; font-size:13px; line-height:2; }
+    @media (max-width:720px) {
+      .shell { width:min(100% - 26px,560px); padding-top:22px; }
+      .topline { margin-bottom:37px; }.top-note { display:none; }
+      .control-panel { padding:17px; }.control-grid { grid-template-columns:1fr; gap:13px; }
+      .cards-grid { gap:10px; }.tarot-card,.card-placeholder { padding:5px; }
+      .card-border { padding:9px 5px; }.position-label { font-size:8px; letter-spacing:.08em; }
+      .position-label small { font-size:10px; }
+      .card-symbol { font-size:34px; }.card-name-th { font-size:10px; }
+      .reading { padding:17px; }.interpretations { grid-template-columns:1fr; }.advice { grid-template-columns:1fr; }
+      .spread-heading { margin-top:37px; }.spread-heading h2 { font-size:20px; }
+      .footer { flex-direction:column; text-align:center; }
+    }
+    @media (max-width:390px) {
+      .cards-grid { gap:7px; }.card-number { font-size:8px; }.card-symbol { width:49px; height:49px; font-size:27px; }
+      .card-name-en { font-size:8px; }.card-name-th { font-size:9px; }.card-orientation { font-size:7px; }
+      .btn { padding:11px 15px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="topline" aria-label="Main navigation">
+      <div class="brand"><span class="brand-mark">☾</span><span>MOON DECK</span></div>
+      <div class="top-note">A moment of reflection</div>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow">✦ YOUR MOMENT OF REFLECTION ✦</div>
+      <h1>Past. Present. <span>Future.</span></h1>
+      <p>สุ่มไพ่ทาโรต์ 3 ใบ เพื่อสำรวจอดีต ปัจจุบัน และแนวโน้มในอนาคต</p>
+      <div class="ornament">✧</div>
+    </header>
+
+    <section class="control-panel draw-panel" aria-label="สุ่มไพ่ทาโรต์">
+      <p class="draw-intro">ปล่อยใจให้สบาย แล้วเปิดรับมุมมองใหม่จากไพ่ทั้งสามใบ</p>
+      <div class="actions">
+        <button class="btn btn-primary" id="draw-btn" type="button">✦ &nbsp;สุ่มไพ่ 3 ใบ</button>
+        <button class="btn btn-secondary" id="reset-btn" type="button">เริ่มใหม่</button>
+      </div>
+      <div class="deck-count draw-count"><span>สุ่มจากไพ่ทั้งหมด</span><strong>78</strong><span>ใบ · ไม่ซ้ำกัน</span></div>
+    </section>
+
+    <div class="spread-heading">
+      <div><h2>Your three-card spread</h2><p>ไพ่สามตำแหน่งที่เล่าเรื่องต่อเนื่องกัน</p></div>
+      <div class="spread-status" id="spread-status">WAITING FOR YOUR DRAW</div>
+    </div>
+
+    <section class="cards-grid" id="cards-grid" aria-live="polite">
+      <div class="card-slot"><div class="position-label">01 / PAST<small>อดีต · จุดเริ่มต้น</small></div><div class="card-placeholder"><div class="placeholder-inner">✧</div></div><p class="card-hint">สิ่งที่หล่อหลอมมาถึงวันนี้</p></div>
+      <div class="card-slot"><div class="position-label">02 / PRESENT<small>ปัจจุบัน · สิ่งที่เกิดขึ้น</small></div><div class="card-placeholder"><div class="placeholder-inner">☾</div></div><p class="card-hint">พลังงานและสถานการณ์ตอนนี้</p></div>
+      <div class="card-slot"><div class="position-label">03 / FUTURE<small>อนาคต · แนวโน้ม</small></div><div class="card-placeholder"><div class="placeholder-inner">✦</div></div><p class="card-hint">ความเป็นไปได้ที่กำลังก่อตัว</p></div>
+    </section>
+
+    <section class="reading" id="reading" aria-live="polite">
+      <div class="reading-top">
+        <div><h3>The story of your cards</h3><p>คำแปลความหมายจากไพ่ทั้งสามใบ</p></div>
+        <div class="reading-tag">THREE-CARD READING</div>
+      </div>
+      <div class="narrative"><div class="section-kicker">✦ THE BIG PICTURE / ภาพรวม</div><p id="story"></p></div>
+      <div class="interpretations" id="interpretations"></div>
+      <div class="advice">
+        <div class="advice-box"><h4>☼ สิ่งที่ไพ่ชวนให้ทบทวน</h4><p id="reflection"></p></div>
+        <div class="advice-box"><h4>✧ แนวทางที่นำไปปรับใช้ได้</h4><p id="action"></p></div>
+      </div>
+    </section>
+
+    <p class="image-credit">ภาพไพ่ Rider–Waite–Smith วาดโดย Pamela Colman Smith (1909–1910) · เผยแพร่เป็นสาธารณสมบัติ (Public Domain) บน Wikimedia Commons · <a href="https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(Geldard)" target="_blank" rel="noopener">ดูแหล่งภาพและสถานะลิขสิทธิ์</a> · ฟอนต์ Manrope ใช้สัญญาอนุญาต SIL Open Font License</p>
+    <p class="disclaimer">การอ่านไพ่ชุดนี้จัดทำขึ้นเพื่อความบันเทิงและการสะท้อนความคิดเท่านั้น ไม่ใช่คำทำนายที่ยืนยันอนาคต ผลลัพธ์ขึ้นอยู่กับการตัดสินใจและการกระทำของคุณเสมอ</p>
+    <footer class="footer"><span>MOON DECK · THREE CARD TAROT</span><span>MAJOR ARCANA 22 · MINOR ARCANA 56</span></footer>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <button class="modal-close" id="modal-close" type="button" aria-label="ปิด">×</button>
+      <h3 id="modal-title"></h3><div class="modal-sub" id="modal-sub"></div>
+      <p id="modal-meaning"></p>
+      <p id="modal-reflection"></p>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+    const majorCards = [
+      ['The Fool','คนโง่ผู้กล้า','🧳','การเริ่มต้นใหม่ ความอยากรู้อยากเห็น และการเปิดใจรับประสบการณ์','ความลังเล การเริ่มต้นโดยไม่เตรียมตัว หรือมองข้ามรายละเอียด'],
+      ['The Magician','นักมายากล','🪄','ความสามารถ การลงมือทำ และการใช้ทรัพยากรที่มีให้เกิดประโยชน์','ความมั่นใจที่ยังไม่เต็มที่ หรือมีไอเดียแต่ยังไม่ลงมือ'],
+      ['The High Priestess','มหาปุโรหิตหญิง','🌙','สัญชาตญาณ ความสงบ และการฟังเสียงความคิดของตัวเอง','ข้อมูลที่ยังไม่ครบ ความสับสน หรือการไม่ฟังความรู้สึกตัวเอง'],
+      ['The Empress','จักรพรรดินี','🌿','การเติบโต ความคิดสร้างสรรค์ และการดูแลสิ่งสำคัญ','การละเลยความต้องการของตัวเอง หรือให้มากเกินไปจนเสียสมดุล'],
+      ['The Emperor','จักรพรรดิ','👑','โครงสร้าง วินัย และการวางแผนอย่างมีความรับผิดชอบ','ความเข้มงวดเกินไป หรือพยายามควบคุมทุกอย่าง'],
+      ['The Hierophant','มหาปุโรหิต','📜','การเรียนรู้จากครู ประสบการณ์ และหลักการที่มีเหตุผล','การทำตามกรอบเดิมโดยไม่ทบทวน หรือกลัวการคิดต่าง'],
+      ['The Lovers','คู่รัก','💞','ความสัมพันธ์ ความเข้าใจ และการเลือกสิ่งที่สอดคล้องกับคุณค่า','ความไม่ชัดเจนในการเลือก หรือการสื่อสารที่ยังไม่ตรงกัน'],
+      ['The Chariot','ราชรถ','🏇','ความมุ่งมั่น การควบคุมทิศทาง และการเดินหน้าสู่เป้าหมาย','การเร่งรีบ ขาดสมดุล หรือพยายามฝืนสถานการณ์'],
+      ['Strength','พลังใจ','🦁','ความกล้าหาญ ความอดทน และความอ่อนโยนที่มาพร้อมความเข้มแข็ง','ความไม่มั่นใจ หรือกดดันตัวเองมากเกินไป'],
+      ['The Hermit','ฤๅษี','🏮','การทบทวนตัวเอง การค้นหาคำตอบ และการให้เวลากับความคิด','การเก็บตัวมากเกินไป หรือคิดวนโดยไม่ขอความช่วยเหลือ'],
+      ['Wheel of Fortune','วงล้อโชคชะตา','☸️','จังหวะเปลี่ยนแปลง โอกาสใหม่ และการยอมรับสิ่งที่ควบคุมไม่ได้','แผนที่เปลี่ยนกะทันหัน หรือจำเป็นต้องปรับตัว'],
+      ['Justice','ความยุติธรรม','⚖️','ความสมดุล เหตุผล และผลลัพธ์จากการตัดสินใจ','การมองข้ามข้อเท็จจริง หรือการตัดสินใจที่ยังไม่รอบด้าน'],
+      ['The Hanged Man','ชายแขวนหัว','🪢','การหยุดมองจากมุมใหม่ และการยอมเปลี่ยนวิธีคิด','การติดอยู่กับที่ หรือรอคอยโดยไม่กำหนดทิศทาง'],
+      ['Death','ความเปลี่ยนผ่าน','🦋','การปิดบทเดิมเพื่อเปิดพื้นที่ให้การเปลี่ยนแปลง','การยึดติดกับสิ่งเดิม หรือไม่พร้อมปล่อยผ่านบางเรื่อง'],
+      ['Temperance','ความพอดี','🏺','ความสมดุล ความอดทน และการผสมผสานสิ่งต่าง ๆ อย่างลงตัว','ความเร่งรีบ หรือการใช้พลังไปกับหลายเรื่องจนเสียสมดุล'],
+      ['The Devil','พันธนาการ','⛓️','การมองเห็นนิสัยหรือข้อจำกัดที่กำลังผูกมัดตัวเอง','เริ่มมองเห็นทางเลือกและค่อย ๆ กลับมาควบคุมการตัดสินใจ'],
+      ['The Tower','หอคอย','⚡','การเปลี่ยนแปลงที่ทำให้เห็นความจริงและทบทวนสิ่งที่สร้างไว้','ความกังวลต่อการเปลี่ยนแปลง หรือพยายามประคองสิ่งที่ไม่มั่นคง'],
+      ['The Star','ดวงดาว','⭐','ความหวัง แรงบันดาลใจ และการค่อย ๆ ฟื้นความมั่นใจ','ความท้อแท้ชั่วคราว หรือมองไม่เห็นความก้าวหน้าเล็ก ๆ'],
+      ['The Moon','พระจันทร์','🌕','จินตนาการ ความรู้สึก และสิ่งที่ยังต้องใช้เวลาทำความเข้าใจ','ความกังวลที่เริ่มคลี่คลาย หรือข้อมูลที่ชัดเจนขึ้น'],
+      ['The Sun','ดวงอาทิตย์','☀️','ความชัดเจน ความสุข และการมองเห็นผลจากความพยายาม','ความเหนื่อยล้า หรือความคาดหวังที่สูงเกินไป'],
+      ['Judgement','การตื่นรู้','📯','การทบทวนบทเรียน การให้อภัยตัวเอง และการเริ่มต้นอย่างมีสติ','การติดอยู่กับความผิดพลาดเดิม หรือกลัวการตัดสินใจครั้งใหม่'],
+      ['The World','โลก','🌍','ความสำเร็จ การปิดจบบทหนึ่ง และการเห็นภาพรวมที่สมบูรณ์','งานที่ยังค้างอยู่ หรือการยังไม่ยอมรับความสำเร็จของตัวเอง']
+    ].map((c,i)=>({id:'M'+i,en:c[0],th:c[1],icon:c[2],arcana:'major',rank:i+1,up:c[3],rev:c[4]}));
+
+    const suitData = [
+      {key:'wands',name:'Wands',th:'ไม้เท้า',icon:'🔥',theme:'ความคิดริเริ่ม ความกระตือรือร้น และการลงมือทำ',up:'พลังในการเริ่มต้นและผลักดันเป้าหมาย',rev:'พลังที่กระจัดกระจายหรือความใจร้อน'},
+      {key:'cups',name:'Cups',th:'ถ้วย',icon:'💧',theme:'อารมณ์ ความสัมพันธ์ และความเข้าใจ',up:'การรับฟังความรู้สึกและสร้างความสัมพันธ์ที่ดี',rev:'ความรู้สึกที่ยังไม่ชัดเจนหรือเก็บไว้ภายใน'},
+      {key:'swords',name:'Swords',th:'ดาบ',icon:'🌬️',theme:'ความคิด การสื่อสาร และการตัดสินใจ',up:'การใช้เหตุผลและสื่อสารอย่างตรงไปตรงมา',rev:'ความคิดที่สับสนหรือคำพูดที่ควรทบทวน'},
+      {key:'pentacles',name:'Pentacles',th:'เหรียญ',icon:'🌱',theme:'การเรียนรู้ ทรัพยากร และความมั่นคง',up:'ความสม่ำเสมอและการสร้างผลลัพธ์ทีละขั้น',rev:'การจัดสรรเวลาและทรัพยากรที่ยังไม่ลงตัว'}
+    ];
+    const ranks = [
+      ['Ace','หนึ่ง','การเริ่มต้น','เมล็ดพันธุ์ของโอกาสใหม่'],['Two','สอง','การจัดสมดุล','การเลือกและจัดลำดับความสำคัญ'],['Three','สาม','การร่วมมือ','การเรียนรู้และเติบโตไปกับผู้อื่น'],['Four','สี่','ความมั่นคง','การวางรากฐานและรักษาสิ่งที่ดี'],['Five','ห้า','ความท้าทาย','การปรับตัวเมื่อเจออุปสรรค'],['Six','หก','การแบ่งปัน','การช่วยเหลือและแลกเปลี่ยนอย่างสมดุล'],['Seven','เจ็ด','การประเมิน','การทบทวนแผนและอดทนรอจังหวะ'],['Eight','แปด','การพัฒนา','การฝึกฝนและลงมืออย่างต่อเนื่อง'],['Nine','เก้า','ความพร้อม','การเห็นความก้าวหน้าและเตรียมปิดงาน'],['Ten','สิบ','บทสรุป','ความรับผิดชอบและการเปลี่ยนผ่าน'],['Page','เด็กถือไพ่','การเรียนรู้','ความอยากรู้อยากเห็นและข่าวสารใหม่'],['Knight','อัศวิน','การเคลื่อนไหว','การลงมือทำและความมุ่งมั่น'],['Queen','ราชินี','ความเข้าใจ','การดูแลและใช้ประสบการณ์อย่างอ่อนโยน'],['King','ราชา','ความชำนาญ','ความรับผิดชอบและการตัดสินใจอย่างมั่นคง']
+    ];
+    const minorCards=[];
+    suitData.forEach((s,si)=>ranks.forEach((r,ri)=>{
+      const name = ri<10 ? `${r[0]} of ${s.name}` : `${r[0]} of ${s.name}`;
+      const title = ri<10 ? `${r[1]}${s.th}` : `${r[1]}${s.th}`;
+      const up = `${r[2]}ในเรื่อง${s.theme} ไพ่ใบนี้ชวนให้ใช้${s.up} โดยค่อย ๆ พิจารณาสิ่งที่ทำได้จริงในตอนนี้`;
+      const rev = `${r[2]}ที่ต้องทบทวนในเรื่อง${s.theme} อาจมี${s.rev} ลองลดความเร่งรีบและจัดลำดับสิ่งสำคัญใหม่`;
+      minorCards.push({id:`${s.key}-${ri}`,en:name,th:title,icon:s.icon,arcana:'minor',suit:s.key,suitTh:s.th,rank:ri+1,up,rev});
+    }));
+    const fullDeck=[...majorCards,...minorCards];
+
+    const topicMeta={
+      general:{label:'ภาพรวมชีวิต',lead:'มองภาพกว้างและสิ่งที่กำลังเปลี่ยนแปลง',reflect:'มีเรื่องใดจากอดีตที่ยังส่งผลต่อการตัดสินใจในวันนี้?',action:'เลือกหนึ่งเรื่องที่สำคัญ แล้วกำหนดก้าวเล็ก ๆ ที่ทำได้ภายในวันนี้'},
+      study:{label:'การเรียนและเป้าหมาย',lead:'ทบทวนวิธีเรียนและเป้าหมายที่อยากไปให้ถึง',reflect:'วิธีไหนที่เคยช่วยให้คุณเรียนรู้ได้ดี และอะไรทำให้เสียสมาธิ?',action:'แบ่งเป้าหมายใหญ่เป็นงานย่อยหนึ่งอย่าง แล้วเริ่มจากงานนั้น'},
+      love:{label:'ความรักและความสัมพันธ์',lead:'สำรวจการสื่อสาร ความเข้าใจ และการเคารพขอบเขต',reflect:'ความสัมพันธ์ที่ดีควรทำให้คุณรู้สึกได้รับความเคารพและเป็นตัวเองได้หรือไม่?',action:'สื่อสารอย่างจริงใจ รับฟังกัน และเคารพพื้นที่ของทั้งสองฝ่าย'},
+      growth:{label:'การเติบโตของตัวเอง',lead:'มองเห็นจุดแข็ง บทเรียน และโอกาสในการพัฒนา',reflect:'คุณกำลังเปรียบเทียบตัวเองกับใคร หรือกำลังกดดันตัวเองเรื่องใดอยู่?',action:'ชื่นชมความคืบหน้าเล็ก ๆ หนึ่งอย่าง และลองสิ่งใหม่ในขนาดที่พอดี'}
+    };
+    const positions=[
+      {en:'PAST',th:'อดีต · จุดเริ่มต้น',hint:'สิ่งที่หล่อหลอมมาถึงวันนี้'},
+      {en:'PRESENT',th:'ปัจจุบัน · สิ่งที่เกิดขึ้น',hint:'พลังงานและสถานการณ์ตอนนี้'},
+      {en:'FUTURE',th:'อนาคต · แนวโน้ม',hint:'ความเป็นไปได้ที่กำลังก่อตัว'}
+    ];
+    let currentSpread=[];
+    let toastTimer;
+    const $=id=>document.getElementById(id);
+
+    function shuffled(items){
+      const a=[...items];
+      for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+      return a;
+    }
+    function showToast(message){
+      const el=$('toast');el.textContent=message;el.classList.add('show');
+      clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2500);
+    }
+    function cardMeaning(card,reversed){return reversed?card.rev:card.up;}
+    function renderCards(){
+      const grid=$('cards-grid');grid.replaceChildren();
+      positions.forEach((pos,index)=>{
+        const slot=document.createElement('div');slot.className='card-slot';
+        const label=document.createElement('div');label.className='position-label';
+        label.append(document.createTextNode(`0${index+1} / ${pos.en}`));
+        const small=document.createElement('small');small.textContent=pos.th;label.append(small);
+        slot.append(label);
+        if(currentSpread.length){
+          const item=currentSpread[index],card=item.card;
+          const face=document.createElement('button');face.type='button';face.className=`tarot-card dealt${item.reversed?' reversed':''}`;face.style.animationDelay=`${index*130}ms`;
+          face.setAttribute('aria-label',`${card.th} ${item.reversed?'กลับหัว':'ตั้งตรง'} คลิกเพื่อดูความหมาย`);
+          const border=document.createElement('div');border.className='card-border';
+          const num=document.createElement('div');num.className='card-number';num.textContent=String(index+1).padStart(2,'0');
+          const artWrap=document.createElement('div');artWrap.className='card-art-wrap';
+          const art=document.createElement('img');art.className='card-art';art.alt=`ภาพไพ่ ${card.en}`;art.loading='eager';art.decoding='async';
+          const fileTitle=`${card.en} (Rider-Waite Smith tarot deck).png`;
+          art.src=`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fileTitle)}?width=600`;
+          art.onerror=()=>{art.alt=`ไม่สามารถโหลดภาพไพ่ ${card.en} จาก Wikimedia Commons ได้`;art.classList.add('image-load-error');art.removeAttribute('src');};
+          artWrap.append(art);
+          const en=document.createElement('div');en.className='card-name-en';en.textContent=card.en;
+          const th=document.createElement('div');th.className='card-name-th';th.textContent=card.th;
+          const orientation=document.createElement('div');orientation.className='card-orientation';orientation.textContent=item.reversed?'REVERSED':'UPRIGHT';
+          border.append(num,artWrap,en,th,orientation);face.append(border);
+          face.addEventListener('click',()=>openCard(index));slot.append(face);
+        } else {
+          const placeholder=document.createElement('div');placeholder.className='card-placeholder';
+          const inner=document.createElement('div');inner.className='placeholder-inner';inner.textContent=['✧','☾','✦'][index];placeholder.append(inner);slot.append(placeholder);
+        }
+        const hint=document.createElement('p');hint.className='card-hint';hint.textContent=pos.hint;slot.append(hint);grid.append(slot);
+      });
+    }
+    function drawThree(){
+      const pool=fullDeck;
+      if(pool.length<3){showToast('สำรับนี้มีไพ่ไม่พอสำหรับการสุ่ม 3 ใบ');return;}
+      const randomDeck=shuffled(pool);
+      currentSpread=randomDeck.slice(0,3).map(card=>({card,reversed:Math.random()<.28}));
+      renderCards();renderReading();
+      $('spread-status').textContent='YOUR READING IS READY';
+      $('reading').classList.add('visible');
+      $('reading').scrollIntoView({behavior:'smooth',block:'nearest'});
+      showToast('เปิดไพ่ครบทั้ง 3 ใบแล้ว ✦');
+    }
+    function renderReading(){
+      const [past,present,future]=currentSpread;
+      const pastMeaning=cardMeaning(past.card,past.reversed);
+      const presentMeaning=cardMeaning(present.card,present.reversed);
+      const futureMeaning=cardMeaning(future.card,future.reversed);
+      $('story').textContent=`ไพ่ ${past.card.th} ในตำแหน่งอดีตสะท้อนถึง${pastMeaning} เรื่องราวนี้ส่งต่อมายังปัจจุบันผ่านไพ่ ${present.card.th} ซึ่งชวนให้มองว่า${presentMeaning} ส่วนไพ่ ${future.card.th} ในตำแหน่งอนาคตเสนอแนวโน้มเกี่ยวกับ${futureMeaning} เมื่อนำทั้งสามใบมาเชื่อมโยงกัน อาจมองได้ว่าประสบการณ์ที่ผ่านมาเป็นบทเรียนให้เข้าใจสถานการณ์ตอนนี้ และใช้เป็นข้อมูลประกอบการเลือกเส้นทางต่อไป`;
+      const box=$('interpretations');box.replaceChildren();
+      currentSpread.forEach((item,index)=>{
+        const article=document.createElement('article');article.className='interpretation';
+        const step=document.createElement('div');step.className='step';step.textContent=`0${index+1} / ${positions[index].en}`;
+        const heading=document.createElement('h4');heading.textContent=`${item.card.th}${item.reversed?' · กลับหัว':' · ตั้งตรง'}`;
+        const body=document.createElement('p');body.textContent=cardMeaning(item.card,item.reversed);
+        article.append(step,heading,body);box.append(article);
+      });
+      const reversedCount=currentSpread.filter(x=>x.reversed).length;
+      $('reflection').textContent=`ไพ่ชุดนี้มีไพ่กลับหัว ${reversedCount} ใบ ลองทบทวนว่ามีเรื่องใดที่ควรปรับมุมมอง หรือยังต้องใช้เวลาเรียนรู้อีกสักหน่อย`;
+      $('action').textContent=`เลือกหนึ่งสิ่งจากคำทำนายที่รู้สึกว่าเกี่ยวข้องกับชีวิต แล้วนำไปคิดประกอบกับข้อมูลจริงและการตัดสินใจของตัวเอง`;
+    }
+    function openCard(index){
+      const item=currentSpread[index];if(!item)return;
+      $('modal-title').textContent=`${item.card.en} — ${item.card.th}`;
+      $('modal-sub').textContent=`${positions[index].en} · ${item.reversed?'REVERSED / กลับหัว':'UPRIGHT / ตั้งตรง'}`;
+      $('modal-meaning').textContent=cardMeaning(item.card,item.reversed);
+      $('modal-reflection').textContent='ลองเชื่อมโยงความหมายของไพ่ใบนี้กับประสบการณ์และทางเลือกที่เกิดขึ้นจริง';
+      $('modal').classList.add('open');$('modal-close').focus();
+    }
+    function resetSpread(){
+      currentSpread=[];renderCards();$('reading').classList.remove('visible');
+      $('spread-status').textContent='WAITING FOR YOUR DRAW';
+      window.scrollTo({top:0,behavior:'smooth'});showToast('ล้างผลการเปิดไพ่แล้ว');
+    }
+    $('draw-btn').addEventListener('click',drawThree);
+    $('reset-btn').addEventListener('click',resetSpread);
+    $('modal-close').addEventListener('click',()=>$('modal').classList.remove('open'));
+    $('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('open');});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.remove('open');});
+    renderCards();
+  </script>
+</body>
+</html>
